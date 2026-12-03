@@ -64,6 +64,7 @@
     border: none;
     border-radius: 16px;
     cursor: pointer;
+    touch-action: manipulation;
     transition: transform 0.08s, box-shadow 0.08s;
   }
   button:active {
@@ -171,8 +172,8 @@
   .lv2 { background: #0ea5e9; box-shadow: 0 5px 0 #0369a1; }
   .lv3 { background: #f59e0b; box-shadow: 0 5px 0 #b45309; }
   .lv4 { background: #ec4899; box-shadow: 0 5px 0 #be185d; }
-  .lv-title { font-size: 1.2rem; }
-  .lv-desc { font-size: 0.9rem; opacity: 0.95; }
+  .lv-title { font-size: 1.2rem; pointer-events: none; }
+  .lv-desc { font-size: 0.9rem; opacity: 0.95; pointer-events: none; }
   .lv-rate {
     margin-top: 4px;
     font-size: 0.8rem;
@@ -181,6 +182,7 @@
     border-radius: 10px;
     display: inline-block;
     width: fit-content;
+    pointer-events: none;
   }
   .btn-free {
     width: 100%;
@@ -416,16 +418,38 @@
   .r5 { background: linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #3b82f6); color: white; }
 
   .bug-stage {
-    width: 210px;
+    width: 220px;
     height: 195px;
-    margin: 4px auto;
+    margin: 6px auto;
     background: radial-gradient(circle, #f8fafc 30%, #e2e8f0 100%);
     border-radius: 22px;
     border: 2px solid #cbd5e1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bug-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .bug-thumb-box {
+    width: 108px;
+    height: 92px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    margin: 3px 0;
+  }
+  .bug-thumb-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .size-box {
     background: #f8fafc;
@@ -547,6 +571,7 @@
     top: 6px;
     right: 6px;
     font-size: 1.1rem;
+    z-index: 2;
   }
 </style>
 </head>
@@ -555,8 +580,8 @@
 <header>
   <div class="app-title">🕒 とけい＆むしずかん</div>
   <div class="header-btns">
-    <button class="btn-nav" onclick="openZukan()">🐞 ずかん (<span id="hdr-count">0</span>/50)</button>
-    <button class="btn-home" onclick="goHome()">🏠 もどる</button>
+    <button type="button" id="btn-open-zukan" class="btn-nav">🐞 ずかん (<span id="hdr-count">0</span>/50)</button>
+    <button type="button" id="btn-go-home" class="btn-home">🏠 もどる</button>
   </div>
 </header>
 
@@ -571,35 +596,35 @@
     <div class="card">
       <div style="font-weight:900; margin-bottom:8px; text-align:center; color:#0369a1;">① あそびかたを えらぼう</div>
       <div class="mode-tabs">
-        <button id="tab-read" class="mode-tab selected" onclick="selectMode('read')">👀 とけいを よむ<br><span style="font-size:0.8rem;">（4たく クイズ）</span></button>
-        <button id="tab-set" class="mode-tab" onclick="selectMode('set')">👆 はりを あわせる<br><span style="font-size:0.8rem;">（ゆびで うごかす）</span></button>
+        <button type="button" id="tab-read" class="mode-tab selected" data-mode="read">👀 とけいを よむ<br><span style="font-size:0.8rem; pointer-events:none;">（4たく クイズ）</span></button>
+        <button type="button" id="tab-set" class="mode-tab" data-mode="set">👆 はりを あわせる<br><span style="font-size:0.8rem; pointer-events:none;">（ゆびで うごかす）</span></button>
       </div>
 
       <div style="font-weight:900; margin:12px 0 8px; text-align:center; color:#0369a1;">② むずかしさを えらんで スタート！</div>
       <div class="level-grid">
-        <button class="btn-level lv1" onclick="startQuiz(1)">
+        <button type="button" class="btn-level lv1" data-level="1">
           <span class="lv-title">レベル1：ちょうどの じかん</span>
           <span class="lv-desc">れい：3じ、8じ</span>
           <span class="lv-rate">ノーマル〜レアが おおい（まれに激レア！）</span>
         </button>
-        <button class="btn-level lv2" onclick="startQuiz(2)">
+        <button type="button" class="btn-level lv2" data-level="2">
           <span class="lv-title">レベル2：◯じ はん</span>
           <span class="lv-desc">れい：3じはん、10じはん</span>
           <span class="lv-rate">レア〜スーパーレアが でやすい！</span>
         </button>
-        <button class="btn-level lv3" onclick="startQuiz(3)">
+        <button type="button" class="btn-level lv3" data-level="3">
           <span class="lv-title">レベル3：5ふん きざみ</span>
           <span class="lv-desc">れい：3じ 15ふん、7じ 40ぷん</span>
           <span class="lv-rate">スーパーレア〜ウルトラレアの チャンス！</span>
         </button>
-        <button class="btn-level lv4" onclick="startQuiz(4)">
+        <button type="button" class="btn-level lv4" data-level="4">
           <span class="lv-title">レベル4：1ぷん きざみ</span>
           <span class="lv-desc">れい：3じ 17ふん、11じ 53ぷん</span>
           <span class="lv-rate">ウルトラレア〜レジェンドが でやすい！</span>
         </button>
       </div>
 
-      <button class="btn-free" onclick="openFreeClock()">🔄 じゆうに うごかす「ぐるぐる とけい」</button>
+      <button type="button" id="btn-open-free" class="btn-free">🔄 じゆうに うごかす「ぐるぐる とけい」</button>
     </div>
   </section>
 
@@ -630,10 +655,1047 @@
       <div class="choices-grid" id="choices-grid"></div>
 
       <div id="set-submit-area" style="display:none; width:100%; text-align:center; margin-top:10px;">
-        <button class="btn-submit-hand" onclick="checkSetAnswer()">✅ これで けってい！</button>
+        <button type="button" id="btn-submit-hand" class="btn-submit-hand">✅ これで けってい！</button>
       </div>
 
       <div class="feedback-banner" id="quiz-feedback"></div>
 
       <div class="control-row">
-        <button class="btn
+        <button type="button" id="btn-hint-quiz" class="btn-hint">💡 ヒント（ふんの すうじ・いろわけ）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FREE CLOCK SCREEN -->
+  <section id="screen-free" class="screen">
+    <div class="card" style="display:flex; flex-direction:column; align-items:center;">
+      <div style="font-weight:900; color:#6d28d9; font-size:1.1rem;">👆 はりを ぐるぐる うごかしてみよう！</div>
+      <div class="clock-wrap" id="free-clock-wrap">
+        <svg id="free-clock" class="clock-svg" viewBox="-150 -150 300 300"></svg>
+      </div>
+      <div class="digital-readout" id="free-digital">3じ 00ふん</div>
+      <div class="step-btns">
+        <button type="button" class="btn-step" data-delta="-1">-1ぷん</button>
+        <button type="button" class="btn-step" data-delta="1">+1ぷん</button>
+        <button type="button" class="btn-step" data-delta="5">+5ふん</button>
+        <button type="button" class="btn-step" data-delta="30">+30ぷん</button>
+        <button type="button" id="btn-speak-free" class="btn-hint">🔊 よみあげ</button>
+        <button type="button" id="btn-hint-free" class="btn-hint">💡 ヒント</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZUKAN SCREEN -->
+  <section id="screen-zukan" class="screen">
+    <div class="card">
+      <div class="zukan-header">
+        <div style="font-size:1.25rem; font-weight:900; color:#0369a1;">📖 せかいの カブト・クワガタずかん</div>
+        <div style="font-weight:900; background:#fef08a; padding:4px 12px; border-radius:12px;">
+          あつめたかず：<span id="zukan-total">0</span> / 50しゅるい（👑 <span id="zukan-crowns">0</span>こ）
+        </div>
+      </div>
+
+      <div class="filter-section-label">▼ しゅるい・じょうたいで しぼりこみ</div>
+      <div class="filter-row" id="zukan-filters-basic">
+        <button type="button" class="btn-filter active" data-filter="all">ぜんぶ (50)</button>
+        <button type="button" class="btn-filter" data-filter="kabuto">カブトムシ (25)</button>
+        <button type="button" class="btn-filter" data-filter="kuwagata">クワガタ (25)</button>
+        <button type="button" class="btn-filter" data-filter="owned">ゲットずみ</button>
+        <button type="button" class="btn-filter" data-filter="crown">👑 おうかん</button>
+      </div>
+
+      <div class="filter-section-label">▼ レア度ランク（5だんかい）で しぼりこみ</div>
+      <div class="filter-row" id="zukan-filters-rank">
+        <button type="button" class="btn-filter r-btn-1" data-filter="r1">★ ノーマル</button>
+        <button type="button" class="btn-filter r-btn-2" data-filter="r2">★★ レア</button>
+        <button type="button" class="btn-filter r-btn-3" data-filter="r3">★★★ スーパーレア</button>
+        <button type="button" class="btn-filter r-btn-4" data-filter="r4">★★★★ ウルトラレア</button>
+        <button type="button" class="btn-filter r-btn-5" data-filter="r5">★★★★★ レジェンド</button>
+      </div>
+
+      <div class="zukan-grid" id="zukan-grid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- REWARD / DETAIL MODAL -->
+<div class="modal-overlay" id="reward-modal">
+  <div class="reward-card" id="reward-card-box">
+    <div id="modal-headline" style="font-size:1.3rem; font-weight:900; color:#d97706; margin-bottom:6px;">🎉 5れんぞく せいかい！むしを ゲット！</div>
+    <div id="modal-rarity" class="rarity-badge r1">★ ノーマル</div>
+    <div id="modal-bug-visual" class="bug-stage"></div>
+    <div id="modal-bug-name" style="font-size:1.4rem; font-weight:900; margin:4px 0;">ヤマトカブトムシ</div>
+    <div id="modal-bug-origin" style="font-size:0.88rem; color:#475569; font-weight:800;">すんでいるところ：にほん</div>
+    <div class="size-box" id="modal-size-box">おおきさ：72mm</div>
+    <div id="modal-bug-desc" style="font-size:0.95rem; line-height:1.45; color:#334155; background:#f8fafc; padding:10px; border-radius:14px; margin:8px 0 14px;"></div>
+    <button type="button" id="modal-close-btn" style="background:#0284c7; color:white; padding:14px 28px; font-size:1.1rem; box-shadow:0 4px 0 #0369a1; width:100%;">つぎへ すすむ！</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // ==========================================
+  // 1. 50種類の世界のカブトムシ・クワガタムシ データ（学名付き）
+  // ==========================================
+  const BUGS = [
+    // カブトムシ (1 - 25)
+    { id: 1, type: 'kabuto', name: 'ヤマトカブトムシ', sci: 'Trypoxylus dichotomus', origin: 'にほん', rarity: 1, minMm: 45, maxMm: 86, color: '#5c2d16', color2: '#2d1206', horn: 'kabuto_std', desc: 'にほんの もりで 一ばん にんきの カブトムシ。ちからもちで 木の みつが だいすき！' },
+    { id: 2, type: 'kabuto', name: 'ヒメカブト', sci: 'Xylotrupes gideon', origin: 'とうなんアジア', rarity: 1, minMm: 30, maxMm: 52, color: '#7c3f1d', color2: '#3f1d0b', horn: 'kabuto_short', desc: 'からだは 小さいけれど、とっても げんきで よく うごく カブトムシだよ。' },
+    { id: 3, type: 'kabuto', name: 'コカブトムシ', sci: 'Eophileurus chinensis', origin: 'にほん・アジア', rarity: 1, minMm: 18, maxMm: 28, color: '#27272a', color2: '#09090b', horn: 'kabuto_tiny', desc: 'ちいさな ツノを もつ くろい カブトムシ。ほかの むしを つかまえて たべるよ。' },
+    { id: 4, type: 'kabuto', name: 'サイカブト', sci: 'Oryctes rhinoceros', origin: 'アジア・アフリカ', rarity: 1, minMm: 35, maxMm: 55, color: '#451a03', color2: '#1c0a00', horn: 'kabuto_rhino', desc: 'サイのような ふとい ツノが 1ぽん ある カブトムシだよ。' },
+    { id: 5, type: 'kabuto', name: 'サビイロカブト', sci: 'Allomyrina pfeifferi', origin: 'とうなんアジア', rarity: 1, minMm: 35, maxMm: 58, color: '#9a3412', color2: '#431407', horn: 'kabuto_short', desc: 'さびた いろの けが はえている めずらしい 手ざわりの カブトムシ。' },
+    { id: 6, type: 'kabuto', name: 'アトラスオオカブト', sci: 'Chalcosoma atlas', origin: 'とうなんアジア', rarity: 2, minMm: 65, maxMm: 108, color: '#1b3b2b', color2: '#09150f', horn: 'three_horn', desc: '3ぼんの ツノが かっこいい！きしょうが あらくて 戦いが とくいだよ。' },
+    { id: 7, type: 'kabuto', name: 'ゴホンヅノカブト', sci: 'Eupatorus gracilicornis', origin: 'タイ・ミャンマー', rarity: 2, minMm: 55, maxMm: 95, color: '#a16207', color2: '#422006', horn: 'five_horn', desc: '5ほんの ツノが ある ふしぎな カブトムシ。竹林（たけばやし）に すんでいるよ。' },
+    { id: 8, type: 'kabuto', name: 'グラントシロカブト', sci: 'Dynastes grantii', origin: 'アメリカ', rarity: 2, minMm: 55, maxMm: 85, color: '#e5e7eb', color2: '#9ca3af', horn: 'hercules_short', desc: 'しろい からだが うつくしい！しつどが かわると いろが かわるよ。' },
+    { id: 9, type: 'kabuto', name: 'ティティウスシロカブト', sci: 'Dynastes tityus', origin: 'アメリカ', rarity: 2, minMm: 48, maxMm: 74, color: '#d6d3d1', color2: '#78716c', horn: 'hercules_short', desc: 'くろい てんてん もようが はいる しろい カブトムシだよ。' },
+    { id: 10, type: 'kabuto', name: 'サンボンヅノカブト', sci: 'Beckius beccarii', origin: 'マレーシア・インドネシア', rarity: 2, minMm: 50, maxMm: 88, color: '#854d0e', color2: '#3f2305', horn: 'three_horn', desc: 'ちゃいろい からだに 3ぼんの ツノが そろった きれいな カブトムシ。' },
+    { id: 11, type: 'kabuto', name: 'モーレンカンプオオカブト', sci: 'Chalcosoma moellenkampi', origin: 'ボルネオとう', rarity: 2, minMm: 60, maxMm: 98, color: '#3f2305', color2: '#1a0e02', horn: 'three_horn', desc: 'まっすぐ のびた むねの ツノが とくちょうの おおきな カブトムシ。' },
+    { id: 12, type: 'kabuto', name: 'コーカサスオオカブト', sci: 'Chalcosoma chiron', origin: 'とうなんアジア', rarity: 3, minMm: 85, maxMm: 135, color: '#14532d', color2: '#052e16', horn: 'three_horn_long', desc: 'アジア さいきょうの カブトムシ！3ぼんの ながい ツノで あいてを はさみこむよ。' },
+    { id: 13, type: 'kabuto', name: 'エレファスゾウカブト', sci: 'Megasoma elephas', origin: 'メキシコ・ちゅうべい', rarity: 3, minMm: 85, maxMm: 132, color: '#ca8a04', color2: '#713f12', horn: 'elephant', desc: 'きんいろの ふわふわした けが はえている とても おもたい ゾウカブト！' },
+    { id: 14, type: 'kabuto', name: 'アクティオンゾウカブト', sci: 'Megasoma actaeon', origin: 'みなみアメリカ', rarity: 3, minMm: 90, maxMm: 135, color: '#27272a', color2: '#09090b', horn: 'elephant_black', desc: 'せかいで 一ばん おもたい カブトムシの なかま。よろいのように がっしり！' },
+    { id: 15, type: 'kabuto', name: 'ネプチューンオオカブト', sci: 'Dynastes neptunus', origin: 'コロンビア・エクアドル', rarity: 3, minMm: 95, maxMm: 158, color: '#292524', color2: '#0c0a09', horn: 'neptune', desc: 'うみの かみさまの なまえを もつ、くろくて ほそながい ツノの オオカブト！' },
+    { id: 16, type: 'kabuto', name: 'マルスゾウカブト', sci: 'Megasoma mars', origin: 'ペルー・ブラジル', rarity: 3, minMm: 85, maxMm: 130, color: '#1e293b', color2: '#020617', horn: 'elephant_black', desc: 'ツヤツヤの くろい からだと ふとい ツノを もつ 戦いの かみさま。' },
+    { id: 17, type: 'kabuto', name: 'ケンタウルスオオカブト', sci: 'Augosoma centaurus', origin: 'アフリカ', rarity: 3, minMm: 55, maxMm: 92, color: '#78350f', color2: '#3b1704', horn: 'kabuto_std', desc: 'アフリカに すむ おおきな カブトムシ。ツノの かたちが とても ゆうめい！' },
+    { id: 18, type: 'kabuto', name: 'ゴライアスオオツノハナムグリ', sci: 'Goliathus goliatus', origin: 'アフリカ', rarity: 4, minMm: 75, maxMm: 112, color: '#f8fafc', color2: '#cbd5e1', horn: 'goliath', desc: 'せかい さいだい級の ハナムグリ！しろと くろの しまもようが 芸術的！' },
+    { id: 19, type: 'kabuto', name: 'サタンオオカブト', sci: 'Dynastes satanas', origin: 'ボリビア', rarity: 4, minMm: 75, maxMm: 115, color: '#1c1917', color2: '#09090b', horn: 'satan', desc: 'まぼろしの オオカブトと よばれた レア種。ツノの うらに きんいろの けが あるよ。' },
+    { id: 20, type: 'kabuto', name: 'ヘラクレス・オキシデンタリス', sci: 'Dynastes hercules occidentalis', origin: 'エクアドル・コロンビア', rarity: 4, minMm: 110, maxMm: 162, color: '#d97706', color2: '#78350f', horn: 'hercules', desc: 'まっすぐ まえに のびる ツノが かっこいい ヘラクレスの なかまだよ。' },
+    { id: 21, type: 'kabuto', name: 'ヘラクレス・パスコアリ', sci: 'Dynastes hercules paschoali', origin: 'ブラジル', rarity: 4, minMm: 105, maxMm: 155, color: '#b45309', color2: '#451a03', horn: 'hercules', desc: 'ブラジルに すむ とても めずらしい ヘラクレスオオカブト！' },
+    { id: 22, type: 'kabuto', name: 'ヨツボシヒナカブト', sci: 'Spodistes mniszechi', origin: 'ペルー・エクアドル', rarity: 4, minMm: 35, maxMm: 56, color: '#eab308', color2: '#a16207', horn: 'spots4', desc: 'きいろい はねに 4つの くろい ほしがある ほうせきのような カブトムシ。' },
+    { id: 23, type: 'kabuto', name: 'ヘラクレス・ヘラクレス', sci: 'Dynastes hercules', origin: 'グアドループとう', rarity: 5, minMm: 130, maxMm: 178, color: '#eab308', color2: '#854d0e', horn: 'hercules_king', desc: 'せかい さいだいの カブトムシの おうさま！ながい ツノと きんいろの はねが さいこう！' },
+    { id: 24, type: 'kabuto', name: 'ヘラクレス・リッキー（ブルー）', sci: 'Dynastes hercules lichyi', origin: 'コロンビア・ペルー', rarity: 5, minMm: 125, maxMm: 172, color: '#38bdf8', color2: '#0369a1', horn: 'hercules_king', desc: 'はねが うつくしい あおいろに かがやく きせきの ヘラクレスオオカブト！' },
+    { id: 25, type: 'kabuto', name: 'おうごんの ヤマトカブト', sci: 'Trypoxylus dichotomus', origin: 'でんせつの もり', rarity: 5, minMm: 75, maxMm: 99, color: '#facc15', color2: '#a16207', horn: 'kabuto_std', desc: 'ぜんしんが きんいろに かがやく まぼろしの カブトムシ。見つけたら 超ラッキー！' },
+
+    // クワガタムシ (26 - 50)
+    { id: 26, type: 'kuwagata', name: 'ノコギリクワガタ', sci: 'Prosopocoilus inclinatus', origin: 'にほん', rarity: 1, minMm: 42, maxMm: 75, color: '#7c2d12', color2: '#3b0f04', horn: 'nokogiri', desc: 'すいぎゅうのように まがった 大アゴが かっこいい！にほんの もりで にんきもの。' },
+    { id: 27, type: 'kuwagata', name: 'コクワガタ', sci: 'Dorcus rectus', origin: 'にほん', rarity: 1, minMm: 30, maxMm: 54, color: '#1e293b', color2: '#09090b', horn: 'hirata', desc: '1ねん中 げんきに いきる じょうぶな クワガタ。おとなしくて やさしいよ。' },
+    { id: 28, type: 'kuwagata', name: 'ヒラタクワガタ', sci: 'Dorcus titanus pilifer', origin: 'にほん', rarity: 1, minMm: 45, maxMm: 76, color: '#18181b', color2: '#050505', horn: 'hirata', desc: 'からだが ひらたくて はさむ ちからが とっても つよい クワガタだよ。' },
+    { id: 29, type: 'kuwagata', name: 'アカアシクワガタ', sci: 'Dorcus rubrofemoratus', origin: 'にほん', rarity: 1, minMm: 35, maxMm: 58, color: '#18181b', color2: '#09090b', horn: 'miyama', desc: 'あしの うらが あかい おしゃれな クワガタ。すずしい やまに すんでいるよ。' },
+    { id: 30, type: 'kuwagata', name: 'スジクワガタ', sci: 'Dorcus striatipennis', origin: 'にほん', rarity: 1, minMm: 22, maxMm: 38, color: '#27272a', color2: '#09090b', horn: 'hirata', desc: 'ちいさい けれど はねに たての すじが はいる きれいな クワガタ。' },
+    { id: 31, type: 'kuwagata', name: 'ミヤマクワガタ', sci: 'Lucanus maculifemoratus', origin: 'にほん', rarity: 2, minMm: 48, maxMm: 78, color: '#6b4226', color2: '#2e1a0d', horn: 'miyama', desc: 'あたまの おおきな かんむり（とうじょうとっき）が かっこいい もりのおうさま！' },
+    { id: 32, type: 'kuwagata', name: 'トカラノコギリクワガタ', sci: 'Prosopocoilus dissimilis', origin: 'にほん（トカラれっとう）', rarity: 2, minMm: 45, maxMm: 74, color: '#ea580c', color2: '#9a3412', horn: 'nokogiri', desc: 'あざやかな オレンジいろの からだを もつ みなみの しまの クワガタ。' },
+    { id: 33, type: 'kuwagata', name: 'パプアキンイロクワガタ', sci: 'Lamprima adolphinae', origin: 'ニューギニアとう', rarity: 2, minMm: 28, maxMm: 52, color: '#10b981', color2: '#047857', horn: 'rainbow', desc: 'みどり、あお、むらさきなど いろんな いろに かがやく ちいさな ほうせき！' },
+    { id: 34, type: 'kuwagata', name: 'セアカフタマタクワガタ', sci: 'Hexarthrius parryi', origin: 'インドネシア', rarity: 2, minMm: 55, maxMm: 92, color: '#b91c1c', color2: '#450a0a', horn: 'futamata', desc: 'せなかが あかく、大アゴの さきが ふたつに わかれた げんきな クワガタ。' },
+    { id: 35, type: 'kuwagata', name: 'ラコダールツヤクワガタ', sci: 'Odontolabis lacordairei', origin: 'スマトラとう', rarity: 2, minMm: 55, maxMm: 88, color: '#eab308', color2: '#18181b', horn: 'tsuya_rim', desc: 'はねの まわりが きいろく ふちどられた ツヤツヤの クワガタだよ。' },
+    { id: 36, type: 'kuwagata', name: 'ヨーロッパミヤマクワガタ', sci: 'Lucanus cervus', origin: 'ヨーロッパ', rarity: 2, minMm: 55, maxMm: 90, color: '#5c2d16', color2: '#271106', horn: 'miyama', desc: 'ヨーロッパで 一ばん ゆうめいな 大がたの ミヤマクワガタ。あかい 大アゴが みりょく！' },
+    { id: 37, type: 'kuwagata', name: 'オオクワガタ', sci: 'Dorcus hopei binodulosus', origin: 'にほん', rarity: 3, minMm: 62, maxMm: 89, color: '#18181b', color2: '#050505', horn: 'ookuwagata', desc: 'にほんの クワガタの おうさま！「くろい ダイヤ」と よばれる だい人気種！' },
+    { id: 38, type: 'kuwagata', name: 'スマトラオオヒラタクワガタ', sci: 'Dorcus titanus yasunorii', origin: 'スマトラとう', rarity: 3, minMm: 78, maxMm: 106, color: '#0f172a', color2: '#020617', horn: 'hirata_giant', desc: 'ふとい 大アゴと すごい パワーを もつ せかい さいきょうクラスの ヒラタクワガタ！' },
+    { id: 39, type: 'kuwagata', name: 'パラワンオオヒラタクワガタ', sci: 'Dorcus titanus palawanicus', origin: 'フィリピン', rarity: 3, minMm: 82, maxMm: 113, color: '#111827', color2: '#030712', horn: 'hirata_giant', desc: 'ヒラタクワガタの なかで 一ばん ながく おおきく なる ちょう大がた種！' },
+    { id: 40, type: 'kuwagata', name: 'マンディブラリスフタマタクワガタ', sci: 'Hexarthrius mandibularis', origin: 'スマトラ・ボルネオ', rarity: 3, minMm: 80, maxMm: 118, color: '#4a1d0b', color2: '#1c0903', horn: 'futamata', desc: 'ながく のびた 大アゴが ものすごく かっこいい 大がたの フタマタクワガタ！' },
+    { id: 41, type: 'kuwagata', name: 'メタリフェルホソアカクワガタ', sci: 'Cyclommatus metallifer', origin: 'スラウェシとう', rarity: 3, minMm: 55, maxMm: 98, color: '#3b82f6', color2: '#1d4ed8', horn: 'metalifer', desc: 'からだの 半分いじょうが 大アゴ！きんぞくのように ピカピカ ひかるよ。' },
+    { id: 42, type: 'kuwagata', name: 'ブルマイスターツヤクワガタ', sci: 'Odontolabis burmeisteri', origin: 'インド', rarity: 3, minMm: 65, maxMm: 102, color: '#eab308', color2: '#a16207', horn: 'tsuya_v', desc: 'はねに くろい Vじの もようが はいる とても うつくしい 大がたツヤクワガタ。' },
+    { id: 43, type: 'kuwagata', name: 'ギラファノコギリクワガタ', sci: 'Prosopocoilus giraffa', origin: 'とうなんアジア', rarity: 4, minMm: 88, maxMm: 121, color: '#18181b', color2: '#09090b', horn: 'giraffa', desc: 'せかいで 一ばん ながい クワガタ！キリン（ギラファ）のように ながい 大アゴが じまん！' },
+    { id: 44, type: 'kuwagata', name: 'タランドゥスオオツヤクワガタ', sci: 'Mesotopus tarandus', origin: 'コンゴ（アフリカ）', rarity: 4, minMm: 68, maxMm: 95, color: '#18181b', color2: '#000000', horn: 'tarandus', desc: 'かがみのように ピカピカに ひかる くろい からだ！ふるえると 音が なるよ。' },
+    { id: 45, type: 'kuwagata', name: 'レギウスオオツヤクワガタ', sci: 'Mesotopus regius', origin: 'カメルーン（アフリカ）', rarity: 4, minMm: 65, maxMm: 92, color: '#291512', color2: '#0c0504', horn: 'tarandus', desc: 'タランドゥスの なかまで、あかみのある ピカピカの からだが とくちょう！' },
+    { id: 46, type: 'kuwagata', name: 'グランディスオオクワガタ', sci: 'Dorcus grandis', origin: 'ラオス・インド', rarity: 4, minMm: 70, maxMm: 94, color: '#0f172a', color2: '#020617', horn: 'ookuwagata', desc: 'せかいで 一ばん おおきく なる オオクワガタの なかま。がっしり しているよ！' },
+    { id: 47, type: 'kuwagata', name: 'ローゼンベルグオウゴンオニクワガタ', sci: 'Allotopus rosenbergi', origin: 'ジャワとう', rarity: 4, minMm: 58, maxMm: 82, color: '#eab308', color2: '#854d0e', horn: 'golden', desc: 'まるで 本物の きん（ゴールド）で できているように かがやく クワガタ！' },
+    { id: 48, type: 'kuwagata', name: 'ニジイロクワガタ', sci: 'Phalacrognathus muelleri', origin: 'オーストラリア', rarity: 5, minMm: 45, maxMm: 68, color: '#10b981', color2: '#059669', horn: 'rainbow', desc: '「せかいで 一ばん うつくしい クワガタ」！なないろに きらめく ほうせき！' },
+    { id: 49, type: 'kuwagata', name: 'モーレンカンプオウゴンオニクワガタ', sci: 'Allotopus moellenkampi', origin: 'ボルネオとう', rarity: 5, minMm: 60, maxMm: 86, color: '#facc15', color2: '#a16207', horn: 'golden', desc: 'まぶしいほど きんいろに かがやく レジェンド級の オウゴンオニクワガタ！' },
+    { id: 50, type: 'kuwagata', name: 'プラチナ・オオクワガタ', sci: 'Dorcus hopei', origin: 'でんせつの もり', rarity: 5, minMm: 75, maxMm: 95, color: '#e2e8f0', color2: '#94a3b8', horn: 'ookuwagata', desc: 'しろがね（プラチナ）に かがやく まぼろしの オオクワガタ。ずかんの ほこり！' }
+  ];
+
+  const RARITY_INFO = {
+    1: { label: '★ ノーマル', cls: 'r1' },
+    2: { label: '★★ レア', cls: 'r2' },
+    3: { label: '★★★ スーパーレア', cls: 'r3' },
+    4: { label: '★★★★ ウルトラレア', cls: 'r4' },
+    5: { label: '★★★★★ レジェンド', cls: 'r5' }
+  };
+
+  const LEVEL_RATES = {
+    1: { 1: 65, 2: 25, 3: 8,  4: 1.8, 5: 0.2 },
+    2: { 1: 35, 2: 40, 3: 18, 4: 5.5, 5: 1.5 },
+    3: { 1: 10, 2: 25, 3: 35, 4: 22,  5: 8   },
+    4: { 1: 0,  2: 10, 3: 25, 4: 40,  5: 25  }
+  };
+
+  // ==========================================
+  // 2. セーブデータ & 実写写真URLキャッシュ管理
+  // ==========================================
+  let savedBugs = {};
+  try {
+    const raw = localStorage.getItem('tokei_bug_zukan_v2');
+    if (raw) savedBugs = JSON.parse(raw);
+  } catch (e) {}
+
+  let photoUrlCache = {};
+  try {
+    const rawCache = localStorage.getItem('tokei_bug_photo_cache_v1');
+    if (rawCache) photoUrlCache = JSON.parse(rawCache);
+  } catch (e) {}
+
+  function saveProgress() {
+    try {
+      localStorage.setItem('tokei_bug_zukan_v2', JSON.stringify(savedBugs));
+    } catch (e) {}
+    updateHeaderStats();
+  }
+
+  function savePhotoCache() {
+    try {
+      localStorage.setItem('tokei_bug_photo_cache_v1', JSON.stringify(photoUrlCache));
+    } catch (e) {}
+  }
+
+  function updateHeaderStats() {
+    const ownedIds = Object.keys(savedBugs);
+    const count = ownedIds.length;
+    const crowns = ownedIds.filter(id => savedBugs[id].crown).length;
+    document.getElementById('hdr-count').textContent = count;
+    document.getElementById('zukan-total').textContent = count;
+    document.getElementById('zukan-crowns').textContent = crowns;
+  }
+
+  // ==========================================
+  // 3. 効果音 (Web Audio API)
+  // ==========================================
+  let audioCtx = null;
+  function playTone(type) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'ok') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.12);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } else if (type === 'ng') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.setValueAtTime(130, now + 0.15);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'fanfare') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.frequency.setValueAtTime(freq, now + idx * 0.11);
+          g.gain.setValueAtTime(0.25, now + idx * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.45);
+          o.start(now + idx * 0.11);
+          o.stop(now + idx * 0.11 + 0.45);
+        });
+      }
+    } catch (e) {}
+  }
+
+  // ==========================================
+  // 4. 超リアル・立体図鑑イラスト風 SVGジェネレーター
+  // ==========================================
+  function renderRealisticBugSVG(bug, locked = false) {
+    if (locked) {
+      return `<svg viewBox="0 0 140 130" width="100%" height="100%">
+        <ellipse cx="70" cy="80" rx="25" ry="32" fill="#cbd5e1"/>
+        <circle cx="70" cy="48" r="16" fill="#cbd5e1"/>
+        <path d="M58 36 L48 16 M82 36 L92 16" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+        <text x="70" y="88" text-anchor="middle" font-size="26" font-weight="900" fill="#64748b">？</text>
+      </svg>`;
+    }
+
+    const uid = `b_${bug.id}_${Math.floor(Math.random() * 100000)}`;
+    const isRainbow = bug.horn === 'rainbow';
+    const isGoliath = bug.horn === 'goliath';
+    const isGold = bug.horn === 'golden' || bug.id === 25;
+
+    let bodyGradStops = `
+      <stop offset="0%" stop-color="${bug.color}"/>
+      <stop offset="65%" stop-color="${bug.color}"/>
+      <stop offset="100%" stop-color="${bug.color2}"/>
+    `;
+    if (isRainbow) {
+      bodyGradStops = `
+        <stop offset="0%" stop-color="#f43f5e"/>
+        <stop offset="28%" stop-color="#eab308"/>
+        <stop offset="58%" stop-color="#10b981"/>
+        <stop offset="85%" stop-color="#06b6d4"/>
+        <stop offset="100%" stop-color="#6366f1"/>
+      `;
+    } else if (isGold) {
+      bodyGradStops = `
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="45%" stop-color="#eab308"/>
+        <stop offset="100%" stop-color="#854d0e"/>
+      `;
+    }
+
+    const defs = `
+      <defs>
+        <radialGradient id="body_${uid}" cx="38%" cy="32%" r="70%">
+          ${bodyGradStops}
+        </radialGradient>
+        <radialGradient id="thorax_${uid}" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="${isGold ? '#fde047' : (isRainbow ? '#34d399' : '#334155')}"/>
+          <stop offset="60%" stop-color="${isGold ? '#ca8a04' : (isRainbow ? '#059669' : '#1e293b')}"/>
+          <stop offset="100%" stop-color="#09090b"/>
+        </radialGradient>
+        <linearGradient id="horn_${uid}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#09090b"/>
+          <stop offset="45%" stop-color="${isGold ? '#eab308' : '#334155'}"/>
+          <stop offset="100%" stop-color="#09090b"/>
+        </linearGradient>
+        <filter id="shadow_${uid}" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.28"/>
+        </filter>
+      </defs>
+    `;
+
+    const legColor = bug.id === 29 ? '#b91c1c' : '#18181b';
+    const legs = `
+      <g stroke="${legColor}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M50 58 L32 46 L22 30 L17 22 M22 30 L18 28 M25 35 L21 33" stroke-width="3.6"/>
+        <path d="M90 58 L108 46 L118 30 L123 22 M118 30 L122 28 M115 35 L119 33" stroke-width="3.6"/>
+        <path d="M46 74 L24 72 L14 82 L10 90 M18 78 L14 80" stroke-width="3.8"/>
+        <path d="M94 74 L116 72 L126 82 L130 90 M122 78 L126 80" stroke-width="3.8"/>
+        <path d="M48 92 L28 106 L20 118 L16 124 M23 113 L19 115" stroke-width="3.8"/>
+        <path d="M92 92 L112 106 L120 118 L124 124 M117 113 L121 115" stroke-width="3.8"/>
+        <path d="M61 44 Q52 38 48 41 M79 44 Q88 38 92 41" stroke="#334155" stroke-width="1.8"/>
+      </g>
+    `;
+
+    let hornSvg = '';
+    const hStroke = `url(#horn_${uid})`;
+
+    if (bug.type === 'kabuto') {
+      if (bug.horn.includes('hercules')) {
+        const topY = bug.horn === 'hercules_king' ? 4 : 13;
+        hornSvg = `
+          <path d="M70 46 L70 ${topY + 14} L67 ${topY + 18}" stroke="#18181b" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <path d="M70 50 L70 ${topY}" stroke="${hStroke}" stroke-width="7.5" stroke-linecap="round"/>
+          <line x1="72" y1="42" x2="72" y2="${topY + 8}" stroke="#facc15" stroke-width="2" stroke-dasharray="2,2"/>
+        `;
+      } else if (bug.horn.includes('three_horn')) {
+        const tipY = bug.horn === 'three_horn_long' ? 6 : 12;
+        hornSvg = `
+          <path d="M70 46 L70 ${tipY}" stroke="${hStroke}" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M53 54 Q36 30 49 ${tipY}" stroke="${hStroke}" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+          <path d="M87 54 Q104 30 91 ${tipY}" stroke="${hStroke}" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (bug.horn === 'five_horn') {
+        hornSvg = `
+          <path d="M70 46 L70 12 M54 52 L40 20 M86 52 L100 20 M59 46 L50 28 M81 46 L90 28" stroke="${hStroke}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (bug.horn === 'neptune' || bug.horn === 'satan') {
+        hornSvg = `
+          <path d="M70 48 L70 6 M70 42 Q59 24 68 15" stroke="${hStroke}" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          ${bug.horn === 'satan' ? '<line x1="72" y1="40" x2="72" y2="14" stroke="#eab308" stroke-width="2.2" stroke-dasharray="2,2"/>' : ''}
+        `;
+      } else if (bug.horn.includes('elephant')) {
+        hornSvg = `
+          <path d="M70 48 L70 14 L62 7 M70 14 L78 7" stroke="${hStroke}" stroke-width="8" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (bug.horn === 'goliath') {
+        hornSvg = `<path d="M63 40 L58 29 L62 26 M77 40 L82 29 L78 26" stroke="#18181b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      } else {
+        const topY = bug.horn === 'kabuto_tiny' ? 31 : (bug.horn === 'kabuto_short' ? 23 : 12);
+        hornSvg = `
+          <path d="M70 48 L70 ${topY}" stroke="${hStroke}" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M61 ${topY+5} L70 ${topY} L79 ${topY+5} M64 ${topY+2} L64 ${topY-2} M76 ${topY+2} L76 ${topY-2}" stroke="${hStroke}" stroke-width="4" fill="none" stroke-linecap="round"/>
+        `;
+      }
+    } else {
+      if (bug.horn === 'giraffa' || bug.horn === 'metalifer') {
+        hornSvg = `
+          <path d="M60 44 Q46 20 61 5 L66 11 M80 44 Q94 20 79 5 L74 11" stroke="${hStroke}" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M56 26 L61 24 M84 26 L79 24 M55 18 L60 17 M85 18 L80 17" stroke="#09090b" stroke-width="3" stroke-linecap="round"/>
+        `;
+      } else if (bug.horn === 'nokogiri') {
+        hornSvg = `
+          <path d="M59 44 Q40 24 61 9 M81 44 Q100 24 79 9" stroke="${hStroke}" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <path d="M52 28 L57 27 M88 28 L83 27 M52 20 L57 20 M88 20 L83 20" stroke="#09090b" stroke-width="2.8" stroke-linecap="round"/>
+        `;
+      } else if (bug.horn === 'futamata') {
+        hornSvg = `
+          <path d="M59 44 Q44 23 56 9 M53 16 L63 13 M81 44 Q96 23 84 9 M87 16 L77 13" stroke="${hStroke}" stroke-width="5" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (bug.horn === 'miyama') {
+        hornSvg = `
+          <path d="M51 46 L48 39 M89 46 L92 39" stroke="#3f2305" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M59 44 Q48 23 62 11 M81 44 Q92 23 78 11" stroke="${hStroke}" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M55 26 L61 25 M85 26 L79 25" stroke="#09090b" stroke-width="3.2" stroke-linecap="round"/>
+        `;
+      } else {
+        hornSvg = `
+          <path d="M59 44 Q44 25 61 11 L66 17 M81 44 Q96 25 79 11 L74 17" stroke="${hStroke}" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M54 27 L62 26 M86 27 L78 26" stroke="#09090b" stroke-width="4" stroke-linecap="round"/>
+        `;
+      }
+    }
+
+    let wingPattern = '';
+    if (isGoliath) {
+      wingPattern = `
+        <path d="M54 68 L63 108 M86 68 L77 108" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M58 50 L62 60 M82 50 L78 60" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+      `;
+    } else if (bug.horn === 'spots4') {
+      wingPattern = `
+        <circle cx="58" cy="78" r="3.8" fill="#18181b"/><circle cx="82" cy="78" r="3.8" fill="#18181b"/>
+        <circle cx="60" cy="96" r="3.8" fill="#18181b"/><circle cx="80" cy="96" r="3.8" fill="#18181b"/>
+      `;
+    } else if (bug.horn === 'tsuya_v') {
+      wingPattern = `<path d="M53 66 L70 112 L87 66 Z" fill="#09090b"/>`;
+    } else if (bug.horn === 'tsuya_rim') {
+      wingPattern = `<ellipse cx="70" cy="88" rx="18" ry="23" fill="#09090b"/>`;
+    }
+
+    return `<svg viewBox="0 0 140 130" width="100%" height="100%">
+      ${defs}
+      <g filter="url(#shadow_${uid})">
+        ${legs}
+        ${hornSvg}
+        <ellipse cx="70" cy="54" rx="20" ry="13" fill="url(#thorax_${uid})" stroke="#09090b" stroke-width="1.5"/>
+        <polygon points="65,65 75,65 70,71" fill="#09090b"/>
+        <ellipse cx="70" cy="88" rx="25" ry="29" fill="url(#body_${uid})" stroke="#09090b" stroke-width="1.8"/>
+        ${wingPattern}
+        <line x1="70" y1="66" x2="70" y2="116" stroke="rgba(0,0,0,0.55)" stroke-width="2"/>
+        <ellipse cx="59" cy="80" rx="4.5" ry="14" transform="rotate(-8 59 80)" fill="rgba(255,255,255,0.34)"/>
+        <ellipse cx="62" cy="50" rx="6" ry="2.5" fill="rgba(255,255,255,0.32)"/>
+      </g>
+    </svg>`;
+  }
+
+  // ==========================================
+  // 5. オンライン実写写真 ＋ オフライン立体SVG 自動切り替え
+  // ==========================================
+  function renderBugVisual(bug, containerEl, locked = false) {
+    if (locked) {
+      containerEl.innerHTML = renderRealisticBugSVG(bug, true);
+      return;
+    }
+
+    containerEl.innerHTML = renderRealisticBugSVG(bug, false);
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return;
+    }
+
+    const applyPhoto = (url) => {
+      if (!url) return;
+      const img = document.createElement('img');
+      img.alt = bug.name;
+      img.src = url;
+      img.onload = () => {
+        containerEl.innerHTML = '';
+        containerEl.appendChild(img);
+      };
+      img.onerror = () => {
+        containerEl.innerHTML = renderRealisticBugSVG(bug, false);
+      };
+    };
+
+    if (photoUrlCache[bug.id]) {
+      applyPhoto(photoUrlCache[bug.id]);
+      return;
+    }
+
+    const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(bug.sci)}&prop=pageimages&format=json&pithumbsize=400&origin=*`;
+    fetch(apiUrl)
+      .then(res => res.json())
+      .then(data => {
+        const pages = data && data.query && data.query.pages;
+        if (!pages) return;
+        const pageKey = Object.keys(pages)[0];
+        const thumb = pages[pageKey] && pages[pageKey].thumbnail && pages[pageKey].thumbnail.source;
+        if (thumb) {
+          photoUrlCache[bug.id] = thumb;
+          savePhotoCache();
+          applyPhoto(thumb);
+        }
+      })
+      .catch(() => {});
+  }
+
+  // ==========================================
+  // 6. 時計描画エンジン
+  // ==========================================
+  const HOUR_COLORS = [
+    '#fecaca', '#fed7aa', '#fef08a', '#d9f99d',
+    '#bbf7d0', '#99f6e4', '#bae6fd', '#c7d2fe',
+    '#ddd6fe', '#f5d0fe', '#fecdd3', '#fde68a'
+  ];
+
+  function drawClockFace(svgId, hour, minute, showHint) {
+    const svg = document.getElementById(svgId);
+    let html = '';
+
+    html += `<circle cx="0" cy="0" r="136" fill="#ffffff" stroke="#0284c7" stroke-width="8"/>`;
+
+    if (showHint) {
+      for (let h = 0; h < 12; h++) {
+        const a1 = (h * 30 - 90) * Math.PI / 180;
+        const a2 = ((h + 1) * 30 - 90) * Math.PI / 180;
+        const r = 126;
+        const x1 = Math.cos(a1) * r, y1 = Math.sin(a1) * r;
+        const x2 = Math.cos(a2) * r, y2 = Math.sin(a2) * r;
+        const currentHIdx = hour % 12;
+        const opacity = (h === currentHIdx) ? 0.75 : 0.22;
+        html += `<path d="M 0 0 L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${HOUR_COLORS[h]}" opacity="${opacity}"/>`;
+      }
+    }
+
+    for (let m = 0; m < 60; m++) {
+      const ang = (m * 6 - 90) * Math.PI / 180;
+      const isMajor = m % 5 === 0;
+      const r1 = isMajor ? 114 : 120;
+      const r2 = 127;
+      html += `<line x1="${Math.cos(ang)*r1}" y1="${Math.sin(ang)*r1}" x2="${Math.cos(ang)*r2}" y2="${Math.sin(ang)*r2}"
+                stroke="${isMajor ? '#0f172a' : '#94a3b8'}" stroke-width="${isMajor ? 3.5 : 1.5}" stroke-linecap="round"/>`;
+    }
+
+    for (let n = 1; n <= 12; n++) {
+      const ang = (n * 30 - 90) * Math.PI / 180;
+      const r = 95;
+      html += `<text x="${Math.cos(ang)*r}" y="${Math.sin(ang)*r + 7}" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a">${n}</text>`;
+
+      if (showHint) {
+        const minVal = (n * 5) % 60;
+        const mr = 143;
+        html += `<circle cx="${Math.cos(ang)*mr}" cy="${Math.sin(ang)*mr}" r="12" fill="#0284c7"/>`;
+        html += `<text x="${Math.cos(ang)*mr}" y="${Math.sin(ang)*mr + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">${minVal}</text>`;
+      }
+    }
+
+    const hDisplay = hour % 12;
+    const hourAngle = (hDisplay * 30 + minute * 0.5);
+    const minAngle = minute * 6;
+
+    html += `<g transform="rotate(${hourAngle})">
+      <line x1="0" y1="10" x2="0" y2="-66" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/>
+    </g>`;
+
+    html += `<g transform="rotate(${minAngle})">
+      <line x1="0" y1="14" x2="0" y2="-106" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+    </g>`;
+
+    html += `<circle cx="0" cy="0" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5"/>`;
+
+    svg.innerHTML = html;
+  }
+
+  // ==========================================
+  // 7. 画面遷移＆モード選択
+  // ==========================================
+  let currentMode = 'read';
+  let currentLevel = 1;
+  let streak = 0;
+  let hintQuiz = false;
+  let hintFree = false;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goHome() {
+    showScreen('screen-home');
+  }
+
+  function selectMode(mode) {
+    currentMode = mode;
+    document.getElementById('tab-read').classList.toggle('selected', mode === 'read');
+    document.getElementById('tab-set').classList.toggle('selected', mode === 'set');
+  }
+
+  function formatTimeJP(h, m) {
+    if (m === 0) return `${h}じ ぴったり`;
+    if (m === 30) return `${h}じ はん（30ぷん）`;
+    const minStr = m < 10 ? `0${m}` : `${m}`;
+    return `${h}じ ${minStr}ふん`;
+  }
+
+  function formatTimeShort(h, m) {
+    if (m === 0) return `${h}じ`;
+    if (m === 30) return `${h}じはん`;
+    return `${h}じ ${m}ふん`;
+  }
+
+  // ==========================================
+  // 8. クイズ出題・判定ロジック
+  // ==========================================
+  let targetH = 3;
+  let targetM = 0;
+  let userH = 12;
+  let userM = 0;
+  let isLocked = false;
+
+  function startQuiz(level) {
+    currentLevel = level;
+    streak = 0;
+    updateStreakUI();
+    showScreen('screen-quiz');
+    nextQuestion();
+  }
+
+  function updateStreakUI() {
+    const dots = document.querySelectorAll('#streak-dots .dot');
+    dots.forEach((d, i) => {
+      d.classList.toggle('filled', i < streak);
+    });
+  }
+
+  function generateRandomTime(level) {
+    const h = Math.floor(Math.random() * 12) + 1;
+    let m = 0;
+    if (level === 1) {
+      m = 0;
+    } else if (level === 2) {
+      m = 30;
+    } else if (level === 3) {
+      m = Math.floor(Math.random() * 12) * 5;
+    } else {
+      m = Math.floor(Math.random() * 60);
+    }
+    return { h, m };
+  }
+
+  function nextQuestion() {
+    isLocked = false;
+    const fb = document.getElementById('quiz-feedback');
+    fb.className = 'feedback-banner';
+    fb.textContent = '';
+
+    const t = generateRandomTime(currentLevel);
+    targetH = t.h;
+    targetM = t.m;
+
+    const promptEl = document.getElementById('quiz-prompt');
+    const choicesEl = document.getElementById('choices-grid');
+    const submitArea = document.getElementById('set-submit-area');
+    const helperEl = document.getElementById('set-hand-helper');
+
+    if (currentMode === 'read') {
+      promptEl.innerHTML = `この とけいは なんじ なんぷん？`;
+      choicesEl.style.display = 'grid';
+      submitArea.style.display = 'none';
+      helperEl.style.display = 'none';
+
+      drawClockFace('quiz-clock', targetH, targetM, hintQuiz);
+      renderChoices();
+    } else {
+      promptEl.innerHTML = `つぎの じかんに はりを あわせてね！<span class="target-time-big">${formatTimeShort(targetH, targetM)}</span>`;
+      choicesEl.style.display = 'none';
+      submitArea.style.display = 'block';
+      helperEl.style.display = 'block';
+
+      userH = (targetH % 12) + 1;
+      userM = 0;
+      drawClockFace('quiz-clock', userH, userM, hintQuiz);
+    }
+  }
+
+  function renderChoices() {
+    const grid = document.getElementById('choices-grid');
+    const correctLabel = formatTimeShort(targetH, targetM);
+    const options = new Set([correctLabel]);
+
+    while (options.size < 4) {
+      let dh = targetH + (Math.floor(Math.random() * 5) - 2);
+      if (dh <= 0) dh += 12;
+      if (dh > 12) dh -= 12;
+
+      let dm = targetM;
+      if (currentLevel === 1) {
+        dm = 0;
+      } else if (currentLevel === 2) {
+        dm = Math.random() < 0.5 ? 30 : 0;
+      } else if (currentLevel === 3) {
+        dm = (targetM + (Math.floor(Math.random() * 5) - 2) * 5 + 60) % 60;
+      } else {
+        dm = (targetM + (Math.floor(Math.random() * 11) - 5) + 60) % 60;
+      }
+      options.add(formatTimeShort(dh, dm));
+    }
+
+    const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+    grid.innerHTML = '';
+    shuffled.forEach(label => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-choice';
+      btn.textContent = label;
+      btn.addEventListener('click', () => handleReadChoice(btn, label === correctLabel));
+      grid.appendChild(btn);
+    });
+  }
+
+  function handleReadChoice(btn, isCorrect) {
+    if (isLocked) return;
+    isLocked = true;
+    if (isCorrect) {
+      btn.classList.add('correct');
+      onAnswerSuccess();
+    } else {
+      btn.classList.add('wrong');
+      onAnswerMistake(`ざんねん！せいかいは「${formatTimeShort(targetH, targetM)}」だよ。1もんめから もういちど！`);
+    }
+  }
+
+  function checkSetAnswer() {
+    if (isLocked) return;
+    isLocked = true;
+    const normUserH = ((userH - 1 + 12) % 12) + 1;
+    const normTargetH = ((targetH - 1 + 12) % 12) + 1;
+
+    if (normUserH === normTargetH && userM === targetM) {
+      onAnswerSuccess();
+    } else {
+      onAnswerMistake(`いまは「${formatTimeShort(normUserH, userM)}」になっているよ！1もんめから もういちど！`);
+    }
+  }
+
+  function onAnswerSuccess() {
+    playTone('ok');
+    streak++;
+    updateStreakUI();
+
+    const fb = document.getElementById('quiz-feedback');
+    if (streak >= 5) {
+      fb.className = 'feedback-banner ok';
+      fb.textContent = '🎉 5もん れんぞく せいかい！！すごい！！';
+      setTimeout(() => {
+        streak = 0;
+        updateStreakUI();
+        grantBugReward();
+      }, 800);
+    } else {
+      fb.className = 'feedback-banner ok';
+      fb.textContent = `⭕ せいかい！（あと ${5 - streak}もん で むしゲット！）`;
+      setTimeout(() => {
+        nextQuestion();
+      }, 1050);
+    }
+  }
+
+  function onAnswerMistake(msg) {
+    playTone('ng');
+    streak = 0;
+    updateStreakUI();
+    const fb = document.getElementById('quiz-feedback');
+    fb.className = 'feedback-banner ng';
+    fb.textContent = `❌ ${msg}`;
+    setTimeout(() => {
+      nextQuestion();
+    }, 2000);
+  }
+
+  function toggleHint(mode) {
+    if (mode === 'quiz') {
+      hintQuiz = !hintQuiz;
+      if (currentMode === 'read') {
+        drawClockFace('quiz-clock', targetH, targetM, hintQuiz);
+      } else {
+        drawClockFace('quiz-clock', userH, userM, hintQuiz);
+      }
+    } else {
+      hintFree = !hintFree;
+      drawClockFace('free-clock', freeH, freeM, hintFree);
+    }
+  }
+
+  // ==========================================
+  // 9. 針ドラッグ操作（クイズ＆ぐるぐる時計）
+  // ==========================================
+  function setupClockDrag(wrapId, onStepMinute) {
+    const wrap = document.getElementById(wrapId);
+    let dragging = false;
+    let lastAngle = null;
+
+    function getAngle(clientX, clientY) {
+      const rect = wrap.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let deg = Math.atan2(clientY - cy, clientX - cx) * 180 / Math.PI + 90;
+      if (deg < 0) deg += 360;
+      return deg;
+    }
+
+    function handleMove(clientX, clientY) {
+      if (!dragging) return;
+      const ang = getAngle(clientX, clientY);
+      if (lastAngle !== null) {
+        let diff = ang - lastAngle;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        const stepDeg = 6;
+        if (Math.abs(diff) >= stepDeg) {
+          const steps = Math.trunc(diff / stepDeg);
+          onStepMinute(steps);
+          lastAngle = (lastAngle + steps * stepDeg + 360) % 360;
+        }
+      } else {
+        lastAngle = ang;
+      }
+    }
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (wrapId === 'quiz-clock-wrap' && (currentMode !== 'set' || isLocked)) return;
+      dragging = true;
+      lastAngle = getAngle(e.clientX, e.clientY);
+      if (wrap.setPointerCapture) wrap.setPointerCapture(e.pointerId);
+    });
+    wrap.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY));
+    wrap.addEventListener('pointerup', () => { dragging = false; lastAngle = null; });
+    wrap.addEventListener('pointercancel', () => { dragging = false; lastAngle = null; });
+  }
+
+  setupClockDrag('quiz-clock-wrap', (deltaMin) => {
+    let total = (userH % 12) * 60 + userM + deltaMin;
+    while (total < 0) total += 720;
+    total %= 720;
+    userH = Math.floor(total / 60) || 12;
+    userM = total % 60;
+    drawClockFace('quiz-clock', userH, userM, hintQuiz);
+  });
+
+  // ==========================================
+  // 10. ぐるぐる時計モード
+  // ==========================================
+  let freeH = 3;
+  let freeM = 0;
+
+  function openFreeClock() {
+    showScreen('screen-free');
+    updateFreeClockUI();
+  }
+
+  function adjustFreeMinutes(delta) {
+    let total = (freeH % 12) * 60 + freeM + delta;
+    while (total < 0) total += 720;
+    total %= 720;
+    freeH = Math.floor(total / 60) || 12;
+    freeM = total % 60;
+    updateFreeClockUI();
+  }
+
+  function updateFreeClockUI() {
+    drawClockFace('free-clock', freeH, freeM, hintFree);
+    document.getElementById('free-digital').textContent = formatTimeJP(freeH, freeM);
+  }
+
+  function speakFreeTime() {
+    try {
+      window.speechSynthesis.cancel();
+      const uttr = new SpeechSynthesisUtterance(formatTimeShort(freeH, freeM));
+      uttr.lang = 'ja-JP';
+      uttr.rate = 0.95;
+      window.speechSynthesis.speak(uttr);
+    } catch (e) {}
+  }
+
+  setupClockDrag('free-clock-wrap', (deltaMin) => {
+    adjustFreeMinutes(deltaMin);
+  });
+
+  // ==========================================
+  // 11. 虫抽選・サイズ計測・図鑑表示
+  // ==========================================
+  function pickRarityByLevel(level) {
+    const table = LEVEL_RATES[level] || LEVEL_RATES[1];
+    const r = Math.random() * 100;
+    let acc = 0;
+    for (let rank = 1; rank <= 5; rank++) {
+      acc += table[rank];
+      if (r <= acc) return rank;
+    }
+    return 1;
+  }
+
+  function grantBugReward() {
+    playTone('fanfare');
+    const rank = pickRarityByLevel(currentLevel);
+    const candidates = BUGS.filter(b => b.rarity === rank);
+    const unowned = candidates.filter(b => !savedBugs[b.id]);
+    const pool = (unowned.length > 0 && Math.random() < 0.7) ? unowned : candidates;
+    const bug = pool[Math.floor(Math.random() * pool.length)];
+
+    const span = bug.maxMm - bug.minMm;
+    const measuredMm = Math.round(bug.minMm + Math.random() * span);
+    const crownThreshold = Math.round(bug.minMm + span * 0.85);
+    const isCrown = measuredMm >= crownThreshold;
+
+    const prev = savedBugs[bug.id];
+    const isFirst = !prev;
+    const isNewRecord = prev && measuredMm > prev.maxMm;
+
+    savedBugs[bug.id] = {
+      maxMm: prev ? Math.max(prev.maxMm, measuredMm) : measuredMm,
+      crown: prev ? (prev.crown || isCrown) : isCrown,
+      count: prev ? prev.count + 1 : 1
+    };
+    saveProgress();
+
+    openBugModal(bug, {
+      isReward: true,
+      measuredMm,
+      isCrown,
+      isFirst,
+      isNewRecord
+    });
+  }
+
+  function openBugModal(bug, opts) {
+    const modal = document.getElementById('reward-modal');
+    const card = document.getElementById('reward-card-box');
+    card.className = `reward-card rarity-${bug.rarity}`;
+
+    const headline = document.getElementById('modal-headline');
+    if (opts.isReward) {
+      headline.textContent = opts.isFirst ? '✨ 新しい むしを ゲット！！' : '🎉 5れんぞく せいかい！むしを ゲット！';
+    } else {
+      headline.textContent = `No.${bug.id} ずかん データ`;
+    }
+
+    const rInfo = RARITY_INFO[bug.rarity];
+    const rBadge = document.getElementById('modal-rarity');
+    rBadge.textContent = rInfo.label;
+    rBadge.className = `rarity-badge ${rInfo.cls}`;
+
+    const visualStage = document.getElementById('modal-bug-visual');
+    renderBugVisual(bug, visualStage, false);
+
+    document.getElementById('modal-bug-name').textContent = bug.name;
+    document.getElementById('modal-bug-origin').textContent = `すんでいるところ：${bug.origin}`;
+
+    const sizeBox = document.getElementById('modal-size-box');
+    let sizeHtml = `おおきさ：${opts.measuredMm}mm`;
+    if (opts.isCrown) sizeHtml += ` <span class="crown-tag">👑 ビッグサイズ！</span>`;
+    if (opts.isNewRecord) sizeHtml += `<span class="new-rec-tag">しんきろく！</span>`;
+    sizeBox.innerHTML = sizeHtml;
+
+    document.getElementById('modal-bug-desc').textContent = bug.desc;
+    document.getElementById('modal-close-btn').textContent = opts.isReward ? 'つぎの もんだいへ！' : 'とじる';
+
+    modal.dataset.isReward = opts.isReward ? '1' : '0';
+    modal.classList.add('active');
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('reward-modal');
+    const wasReward = modal.dataset.isReward === '1';
+    modal.classList.remove('active');
+    if (wasReward) {
+      nextQuestion();
+    }
+  }
+
+  let zukanFilter = 'all';
+  function openZukan() {
+    showScreen('screen-zukan');
+    renderZukan();
+  }
+
+  function setZukanFilter(filter, btn) {
+    zukanFilter = filter;
+    document.querySelectorAll('#screen-zukan .btn-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderZukan();
+  }
+
+  function renderZukan() {
+    updateHeaderStats();
+    const grid = document.getElementById('zukan-grid');
+    grid.innerHTML = '';
+
+    const filtered = BUGS.filter(bug => {
+      const data = savedBugs[bug.id];
+      if (zukanFilter === 'kabuto') return bug.type === 'kabuto';
+      if (zukanFilter === 'kuwagata') return bug.type === 'kuwagata';
+      if (zukanFilter === 'owned') return !!data;
+      if (zukanFilter === 'crown') return data && data.crown;
+      if (zukanFilter === 'r1') return bug.rarity === 1;
+      if (zukanFilter === 'r2') return bug.rarity === 2;
+      if (zukanFilter === 'r3') return bug.rarity === 3;
+      if (zukanFilter === 'r4') return bug.rarity === 4;
+      if (zukanFilter === 'r5') return bug.rarity === 5;
+      return true;
+    });
+
+    filtered.forEach(bug => {
+      const data = savedBugs[bug.id];
+      const owned = !!data;
+      const card = document.createElement('div');
+      card.className = `bug-card ${owned ? 'owned rank-' + bug.rarity : 'locked'}`;
+
+      const rInfo = RARITY_INFO[bug.rarity];
+      card.innerHTML = `
+        ${owned && data.crown ? '<div class="crown-badge">👑</div>' : ''}
+        <div class="bug-num">No.${String(bug.id).padStart(2, '0')}</div>
+        <div class="bug-rank-pill ${rInfo.cls}">${rInfo.label}</div>
+        <div class="bug-thumb-box"></div>
+        <div class="bug-name">${owned ? bug.name : '？？？'}</div>
+        <div class="bug-size-mini">${owned ? `さいだい：${data.maxMm}mm` : 'みはっけん'}</div>
+      `;
+
+      const thumbBox = card.querySelector('.bug-thumb-box');
+      renderBugVisual(bug, thumbBox, !owned);
+
+      if (owned) {
+        card.addEventListener('click', () => openBugModal(bug, {
+          isReward: false,
+          measuredMm: data.maxMm,
+          isCrown: data.crown,
+          isFirst: false,
+          isNewRecord: false
+        }));
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  // ==========================================
+  // 12. すべてのボタンにイベントリスナーを確実に登録
+  // ==========================================
+  document.getElementById('btn-open-zukan').addEventListener('click', openZukan);
+  document.getElementById('btn-go-home').addEventListener('click', goHome);
+  document.getElementById('tab-read').addEventListener('click', () => selectMode('read'));
+  document.getElementById('tab-set').addEventListener('click', () => selectMode('set'));
+
+  document.querySelectorAll('.btn-level').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lv = Number(btn.dataset.level);
+      startQuiz(lv);
+    });
+  });
+
+  document.getElementById('btn-open-free').addEventListener('click', openFreeClock);
+  document.getElementById('btn-submit-hand').addEventListener('click', checkSetAnswer);
+  document.getElementById('btn-hint-quiz').addEventListener('click', () => toggleHint('quiz'));
+
+  document.querySelectorAll('.btn-step').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const delta = Number(btn.dataset.delta);
+      adjustFreeMinutes(delta);
+    });
+  });
+
+  document.getElementById('btn-speak-free').addEventListener('click', speakFreeTime);
+  document.getElementById('btn-hint-free').addEventListener('click', () => toggleHint('free'));
+
+  document.querySelectorAll('#screen-zukan .btn-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setZukanFilter(btn.dataset.filter, btn);
+    });
+  });
+
+  document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+
+  // 初期化
+  updateHeaderStats();
+});
+</script>
+</body>
+</html>
