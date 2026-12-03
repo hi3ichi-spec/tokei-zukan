@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>とけいマスター！カブトムシ・クワガタムシずかん</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background: linear-gradient(135deg, #e8f5e9 0%, #fffde7 50%, #e0f7fa 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .btn-push {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-push:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float 2.5s ease-in-out infinite;
+    }
+    @keyframes sparkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      50% { transform: scale(1.3) rotate(180deg); opacity: 0.85; }
+    }
+    .animate-sparkle {
+      animation: sparkle 1.4s linear infinite;
+    }
+    @keyframes rainbowPulse {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    /* レア度別カード・フレーム装飾 */
+    .rank-1-border { border-color: #cbd5e1; background-color: #ffffff; }
+    .rank-2-border { border-color: #38bdf8; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%); }
+    .rank-3-border {
+      border-color: #94a3b8;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f8fafc 100%);
+      box-shadow: 0 4px 12px rgba(148, 163, 184, 0.35);
+    }
+    .rank-4-border {
+      border-color: #f59e0b;
+      background: linear-gradient(135deg, #fefce8 0%, #fde047 45%, #fef9c3 100%);
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.45);
+    }
+    .rank-5-border {
+      border-color: #ec4899;
+      background: linear-gradient(135deg, #ffedd5, #fef08a, #dcfce7, #dbeafe, #f3e8ff, #fce7f3);
+      background-size: 300% 300%;
+      animation: rainbowPulse 4s ease infinite;
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.45);
+    }
+    #clock-container {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between min-h-screen p-2 sm:p-4">
+
+  <!-- ヘッダー -->
+  <header class="w-full max-w-2xl flex items-center justify-between bg-white/95 backdrop-blur-sm rounded-3xl px-3.5 py-2.5 shadow-md border-2 border-emerald-200 mb-2">
+    <button id="btn-home" onclick="goHome()" class="btn-push flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-3.5 py-2 rounded-2xl shadow-[0_4px_0_#d97706] text-sm sm:text-base">
+      <span>🏠</span>
+      <span>トップへ</span>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <button onclick="showEncyclopedia()" class="btn-push bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5">
+        <span class="text-base sm:text-lg">🪲</span>
+        <span class="font-black text-emerald-800 text-xs sm:text-sm" id="header-collection-count">0 / 50 しゅるい</span>
+      </button>
+      <button id="btn-sound" onclick="toggleSound()" class="btn-push bg-sky-400 hover:bg-sky-500 text-white font-bold p-2.5 rounded-2xl shadow-[0_4px_0_#0284c7] text-base sm:text-lg" aria-label="おとのオンオフ">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツエリア -->
+  <main class="w-full max-w-2xl flex-1 flex flex-col items-center justify-center my-1">
+
+    <!-- ==================== 1. トップ画面 ==================== -->
+    <section id="screen-home" class="w-full flex flex-col items-center gap-3.5 animate-pop">
+      <div class="text-center bg-white/95 rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-emerald-400 w-full relative overflow-hidden">
+        <div class="inline-block bg-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full mb-1.5">
+          5もん れんぞく せいかいで むしを ゲット！
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black text-emerald-700 tracking-tight leading-snug">
+          とけいマスター！<br>
+          <span class="text-amber-600">カブト・クワガタずかん</span>
+        </h1>
+        <div class="mt-2 flex justify-center gap-5">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 animate-float" id="home-deco-1"></div>
+          <div class="w-16 h-16 sm:w-20 sm:h-20 animate-float" style="animation-delay: 0.6s;" id="home-deco-2"></div>
+        </div>
+      </div>
+
+      <!-- モード選択ボタン -->
+      <div class="w-full grid grid-cols-1 gap-3">
+        <!-- モードA：クイズ -->
+        <button onclick="showDifficultySelect()" class="btn-push w-full bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_6px_0_#c2410c] flex items-center justify-between text-left border-2 border-orange-200">
+          <div class="flex items-center gap-3.5">
+            <div class="bg-white/25 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0">
+              ⏰
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-black">とけいを よむ クイズ</div>
+              <div class="text-xs sm:text-sm font-bold text-orange-50 mt-0.5">5もん れんぞく ノーミスで むしを ゲット！</div>
+            </div>
+          </div>
+          <span class="text-2xl sm:text-3xl font-black">▶</span>
+        </button>
+
+        <!-- モードB：ぐるぐるとけい -->
+        <button onclick="startFreeClock()" class="btn-push w-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_6px_0_#1d4ed8] flex items-center justify-between text-left border-2 border-sky-200">
+          <div class="flex items-center gap-3.5">
+            <div class="bg-white/25 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0">
+              👆
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-black">ぐるぐる とけい</div>
+              <div class="text-xs sm:text-sm font-bold text-sky-50 mt-0.5">はりを ゆびで うごかして よみあげよう！</div>
+            </div>
+          </div>
+          <span class="text-2xl sm:text-3xl font-black">▶</span>
+        </button>
+
+        <!-- モードC：ずかん -->
+        <button onclick="showEncyclopedia()" class="btn-push w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white rounded-3xl p-4 sm:p-5 shadow-[0_6px_0_#15803d] flex items-center justify-between text-left border-2 border-emerald-200">
+          <div class="flex items-center gap-3.5">
+            <div class="bg-white/25 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0">
+              📖
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-black">せかいの カブト・クワガタ ずかん</div>
+              <div class="text-xs sm:text-sm font-bold text-emerald-50 mt-0.5">ぜんぶで 50しゅるい！★1〜★5 レアどつき</div>
+            </div>
+          </div>
+          <span class="text-2xl sm:text-3xl font-black">▶</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 難易度選択画面 ==================== -->
+    <section id="screen-difficulty" class="hidden w-full flex flex-col items-center gap-3 animate-pop">
+      <div class="bg-white/95 rounded-3xl p-4 text-center w-full shadow-md border-2 border-amber-300">
+        <h2 class="text-xl sm:text-2xl font-black text-amber-800">どの レベルに ちょうせんする？</h2>
+        <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">むずかしい レベルほど レアな むしが でやすいよ！</p>
+      </div>
+
+      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- レベル1 -->
+        <button onclick="startQuiz(1)" class="btn-push bg-lime-400 hover:bg-lime-500 text-lime-950 rounded-3xl p-4 shadow-[0_5px_0_#65a30d] text-left border-2 border-lime-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="bg-white px-3 py-1 rounded-full text-xs font-black text-lime-700">レベル 1</span>
+              <span class="text-xs font-black bg-lime-950/10 px-2.5 py-0.5 rounded-full">れい：3じ、8じ</span>
+            </div>
+            <div class="text-xl font-black mt-2">ちょうどの じかん</div>
+          </div>
+          <div class="mt-2.5 bg-white/85 rounded-2xl p-2 text-xs font-black text-lime-900 leading-snug">
+            ★1〜★2が でやすい（ていかくりつで ★4・★5も！）
+          </div>
+        </button>
+
+        <!-- レベル2 -->
+        <button onclick="startQuiz(2)" class="btn-push bg-amber-400 hover:bg-amber-500 text-amber-950 rounded-3xl p-4 shadow-[0_5px_0_#d97706] text-left border-2 border-amber-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="bg-white px-3 py-1 rounded-full text-xs font-black text-amber-700">レベル 2</span>
+              <span class="text-xs font-black bg-amber-950/10 px-2.5 py-0.5 rounded-full">れい：3じ はん</span>
+            </div>
+            <div class="text-xl font-black mt-2">◯じ はん</div>
+          </div>
+          <div class="mt-2.5 bg-white/85 rounded-2xl p-2 text-xs font-black text-amber-900 leading-snug">
+            ★2〜★3が でやすい（★4・★5の チャンスアップ！）
+          </div>
+        </button>
+
+        <!-- レベル3 -->
+        <button onclick="startQuiz(3)" class="btn-push bg-orange-400 hover:bg-orange-500 text-white rounded-3xl p-4 shadow-[0_5px_0_#c2410c] text-left border-2 border-orange-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="bg-white px-3 py-1 rounded-full text-xs font-black text-orange-600">レベル 3</span>
+              <span class="text-xs font-black bg-black/15 px-2.5 py-0.5 rounded-full">れい：3じ 15ふん</span>
+            </div>
+            <div class="text-xl font-black mt-2">5ふん きざみ</div>
+          </div>
+          <div class="mt-2.5 bg-white/95 rounded-2xl p-2 text-xs font-black text-orange-800 leading-snug">
+            ★3〜★4が でやすい（レジェンド ★5も ねらえる！）
+          </div>
+        </button>
+
+        <!-- レベル4 -->
+        <button onclick="startQuiz(4)" class="btn-push bg-rose-500 hover:bg-rose-600 text-white rounded-3xl p-4 shadow-[0_5px_0_#be123c] text-left border-2 border-rose-300 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="bg-white px-3 py-1 rounded-full text-xs font-black text-rose-600">レベル 4</span>
+              <span class="text-xs font-black bg-black/15 px-2.5 py-0.5 rounded-full">れい：3じ 17ふん</span>
+            </div>
+            <div class="text-xl font-black mt-2">1ぷん きざみ</div>
+          </div>
+          <div class="mt-2.5 bg-white/95 rounded-2xl p-2 text-xs font-black text-rose-700 leading-snug">
+            ★4〜★5が だいチャンス！（ウルトラ・レジェンド こうかくりつ！）
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. クイズ画面 ＆ ぐるぐるとけい画面 ==================== -->
+    <section id="screen-clock" class="hidden w-full flex flex-col items-center gap-2.5">
+      
+      <!-- クイズ用：5れんぞく せいかいゲージ -->
+      <div id="quiz-progress-bar" class="w-full bg-white/95 rounded-2xl px-3.5 py-2 shadow-sm border-2 border-amber-300 flex items-center justify-between">
+        <span class="font-black text-amber-800 text-xs sm:text-sm">5れんぞく せいかい：</span>
+        <div id="bug-cage-slots" class="flex items-center gap-1.5 sm:gap-2">
+          <!-- JSで5枠生成 -->
+        </div>
+        <span id="quiz-level-badge" class="bg-amber-100 text-amber-800 font-black text-xs px-2.5 py-1 rounded-xl">レベル 1</span>
+      </div>
+
+      <!-- ぐるぐるとけい用：説明バー -->
+      <div id="free-clock-bar" class="hidden w-full bg-sky-100 rounded-2xl px-4 py-2 border-2 border-sky-300 text-center">
+        <span class="font-extrabold text-sky-900 text-sm sm:text-base">👆 あおい ながいはりを ゆびで ぐるぐる まわせるよ！</span>
+      </div>
+
+      <!-- アナログ時計エリア -->
+      <div class="relative bg-white rounded-3xl p-2 sm:p-3 shadow-lg border-4 border-slate-200 flex flex-col items-center justify-center w-full max-w-[360px] sm:max-w-[400px]">
+        
+        <!-- 針の色ガイド＆ヒントボタン -->
+        <div class="w-full flex justify-between items-center px-1.5 mb-1 text-xs sm:text-sm font-extrabold">
+          <span class="flex items-center gap-1 text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200">
+            <span class="inline-block w-3 h-1.5 bg-rose-500 rounded-full"></span>みじかい：じ
+          </span>
+          <button id="btn-hint" onclick="toggleHint()" class="btn-push bg-yellow-300 hover:bg-yellow-400 text-yellow-950 font-black px-3 py-1 rounded-xl shadow-[0_3px_0_#ca8a04] text-xs sm:text-sm flex items-center gap-1">
+            <span>💡</span><span id="hint-btn-text">ヒントを みる</span>
+          </button>
+          <span class="flex items-center gap-1 text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200">
+            <span class="inline-block w-3 h-1.5 bg-blue-500 rounded-full"></span>ながい：ふん
+          </span>
+        </div>
+
+        <!-- SVGアナログ時計 -->
+        <div id="clock-container" class="w-full aspect-square max-w-[310px] sm:max-w-[345px] relative">
+          <svg id="analog-clock" viewBox="0 0 300 300" class="w-full h-full overflow-visible">
+            <!-- ヒント用：時間の扇形エリア -->
+            <path id="hint-sector" d="" fill="#fef08a" opacity="0.88" class="hidden transition-all duration-200" />
+            
+            <!-- 時計の外枠 -->
+            <circle cx="150" cy="150" r="132" fill="#ffffff" stroke="#334155" stroke-width="6" />
+            <circle cx="150" cy="150" r="126" fill="none" stroke="#e2e8f0" stroke-width="2" />
+
+            <!-- 目盛りと数字 -->
+            <g id="clock-ticks"></g>
+            <g id="clock-numbers"></g>
+            <!-- ヒント用：分の数字（5, 10, 15...） -->
+            <g id="clock-minute-hints" class="hidden"></g>
+
+            <!-- 短針（時針・赤） -->
+            <g id="hour-hand-group" transform="rotate(0 150 150)">
+              <line x1="150" y1="150" x2="150" y2="82" stroke="#e11d48" stroke-width="10" stroke-linecap="round" />
+              <circle cx="150" cy="82" r="4" fill="#ffe4e6" />
+            </g>
+
+            <!-- 長針（分針・青） -->
+            <g id="minute-hand-group" transform="rotate(0 150 150)">
+              <line x1="150" y1="150" x2="150" y2="42" stroke="#2563eb" stroke-width="7" stroke-linecap="round" />
+              <circle id="minute-drag-handle" cx="150" cy="42" r="22" fill="rgba(37, 99, 235, 0.15)" class="cursor-grab active:cursor-grabbing" />
+              <circle cx="150" cy="42" r="4" fill="#dbeafe" />
+            </g>
+
+            <!-- 中心の留め具 -->
+            <circle cx="150" cy="150" r="9" fill="#1e293b" />
+            <circle cx="150" cy="150" r="4" fill="#f8fafc" />
+          </svg>
+
+          <!-- 正解・不正解オーバーレイ -->
+          <div id="feedback-overlay" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+            <div id="feedback-badge" class="bg-white/95 border-4 px-5 py-4 rounded-3xl shadow-2xl text-center animate-pop max-w-[290px]">
+              <div id="feedback-icon" class="text-5xl mb-1">⭕</div>
+              <div id="feedback-text" class="text-xl sm:text-2xl font-black leading-snug">せいかい！</div>
+              <div id="feedback-subtext" class="text-xs sm:text-sm font-extrabold text-slate-600 mt-1 hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- クイズ用：4択ボタンエリア -->
+      <div id="quiz-choices-area" class="w-full flex flex-col gap-2">
+        <div class="text-center font-black text-slate-700 text-base sm:text-lg">
+          いま なんじ なんぷん？
+        </div>
+        <div id="choices-grid" class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
+          <!-- JSで4択ボタン生成 -->
+        </div>
+      </div>
+
+      <!-- ぐるぐるとけい用：デジタル表示＆操作ボタン -->
+      <div id="free-clock-controls" class="hidden w-full flex flex-col items-center gap-2.5 bg-white/95 p-3.5 rounded-3xl shadow-md border-2 border-sky-200">
+        <div class="flex items-center justify-center gap-3 w-full">
+          <div id="digital-time-display" class="text-3xl sm:text-4xl font-black text-slate-800 bg-slate-100 px-5 py-2 rounded-2xl border-2 border-slate-300 tracking-wide">
+            3じ 0ふん
+          </div>
+          <button onclick="speakCurrentTime()" class="btn-push bg-emerald-500 hover:bg-emerald-600 text-white font-black px-4 py-3 rounded-2xl shadow-[0_4px_0_#047857] flex items-center gap-1.5 text-base sm:text-lg">
+            <span>🗣️</span><span>よみあげ</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 w-full">
+          <button onclick="adjustMinutes(-15)" class="btn-push bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold py-2.5 rounded-xl shadow-[0_3px_0_#7dd3fc] text-sm sm:text-base">-15ふん</button>
+          <button onclick="adjustMinutes(-1)" class="btn-push bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold py-2.5 rounded-xl shadow-[0_3px_0_#7dd3fc] text-sm sm:text-base">-1ぷん</button>
+          <button onclick="adjustMinutes(1)" class="btn-push bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold py-2.5 rounded-xl shadow-[0_3px_0_#7dd3fc] text-sm sm:text-base">+1ぷん</button>
+          <button onclick="adjustMinutes(5)" class="btn-push bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold py-2.5 rounded-xl shadow-[0_3px_0_#7dd3fc] text-sm sm:text-base">+5ふん</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 4. 5問連続ノーミス達成＆昆虫ゲット画面 ==================== -->
+    <section id="screen-reward" class="hidden w-full flex flex-col items-center gap-4 animate-pop">
+      <div id="reward-card-box" class="w-full rounded-3xl p-5 sm:p-6 shadow-xl border-4 text-center relative overflow-hidden rank-1-border">
+        <div class="inline-block bg-rose-500 text-white font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2 shadow">
+          🎉 5もん れんぞく せいかい！ むしを ゲット！ 🎉
+        </div>
+        <h2 id="reward-title" class="text-xl sm:text-2xl font-black text-amber-800">
+          あたらしい むしを ゲット！
+        </h2>
+
+        <!-- レア度ランクバッジ -->
+        <div class="mt-2 flex items-center justify-center gap-2">
+          <span id="reward-rank-badge" class="bg-amber-400 text-amber-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-xs">
+            ★★★ スーパーレア
+          </span>
+        </div>
+
+        <!-- ゲットした虫のイラスト -->
+        <div class="my-3 flex justify-center relative">
+          <div class="w-44 h-44 sm:w-52 sm:h-52 bg-white/95 rounded-full p-3 shadow-inner border-4 border-amber-300 flex items-center justify-center" id="reward-bug-svg">
+            <!-- SVG挿入 -->
+          </div>
+          <span id="reward-sparkle-1" class="absolute top-1 right-10 text-3xl animate-sparkle">✨</span>
+          <span id="reward-sparkle-2" class="absolute bottom-2 left-10 text-3xl animate-sparkle" style="animation-delay: 0.5s;">✨</span>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 mb-1">
+          <span id="reward-bug-region" class="bg-sky-100 text-sky-800 border border-sky-300 font-black text-xs sm:text-sm px-3 py-0.5 rounded-full">🌍 にほん</span>
+          <span id="reward-bug-count-badge" class="bg-emerald-100 text-emerald-800 border border-emerald-300 font-black text-xs sm:text-sm px-3 py-0.5 rounded-full">1ぴきめ</span>
+        </div>
+        <div id="reward-bug-name" class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+          ヘラクレス・ヘラクレス
+        </div>
+        <p id="reward-bug-desc" class="bg-white/90 border-2 border-emerald-200 rounded-2xl p-3 text-sm sm:text-base font-bold text-slate-700 leading-relaxed">
+          せかいで いちばん おおきい カブトムシだよ！
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+          <button onclick="startQuiz(currentLevel)" class="btn-push bg-orange-400 hover:bg-orange-500 text-white font-black py-3.5 px-4 rounded-2xl shadow-[0_5px_0_#c2410c] text-lg">
+            もういっかい ちょうせん！
+          </button>
+          <button onclick="showEncyclopedia()" class="btn-push bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3.5 px-4 rounded-2xl shadow-[0_5px_0_#15803d] text-lg">
+            ずかんを みる 📖
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. カブトムシ・クワガタムシ図鑑画面 ==================== -->
+    <section id="screen-encyclopedia" class="hidden w-full flex flex-col items-center gap-3 animate-pop">
+      <div class="w-full bg-white/95 rounded-3xl p-4 shadow-md border-2 border-emerald-300 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-2xl font-black text-emerald-800">せかいの カブト・クワガタ ずかん</h2>
+            <p class="text-xs sm:text-sm font-bold text-slate-500">タップすると くわしく みられるよ！</p>
+          </div>
+          <div class="bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl text-center shrink-0">
+            <div id="encyclopedia-count" class="text-sm sm:text-base font-black text-amber-900">0 / 50 しゅるい ゲット！</div>
+            <div id="encyclopedia-percent" class="text-xs font-extrabold text-amber-700">0% かんせい</div>
+          </div>
+        </div>
+
+        <!-- コンプリート率プログレスバー -->
+        <div class="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden border border-slate-300">
+          <div id="encyclopedia-progress-fill" class="bg-gradient-to-r from-emerald-400 to-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- 絞り込みフィルターボタン（しゅるい・じょうたい） -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="filter-all" onclick="setEncyclopediaFilter('all')" class="filter-tab bg-emerald-500 text-white font-black py-2 px-1 rounded-xl text-xs sm:text-sm shadow-xs">
+            ぜんぶ
+          </button>
+          <button id="filter-kabuto" onclick="setEncyclopediaFilter('kabuto')" class="filter-tab bg-slate-100 text-slate-700 font-black py-2 px-1 rounded-xl text-xs sm:text-sm">
+            カブト
+          </button>
+          <button id="filter-kuwagata" onclick="setEncyclopediaFilter('kuwagata')" class="filter-tab bg-slate-100 text-slate-700 font-black py-2 px-1 rounded-xl text-xs sm:text-sm">
+            クワガタ
+          </button>
+          <button id="filter-collected" onclick="setEncyclopediaFilter('collected')" class="filter-tab bg-slate-100 text-slate-700 font-black py-2 px-1 rounded-xl text-xs sm:text-sm">
+            ゲットずみ
+          </button>
+        </div>
+
+        <!-- 絞り込みフィルターボタン（レア度 ★1〜★5） -->
+        <div class="grid grid-cols-5 gap-1.5">
+          <button id="filter-star1" onclick="setEncyclopediaFilter('star1')" class="filter-tab bg-slate-100 text-slate-700 font-black py-1.5 px-1 rounded-xl text-xs">
+            ★1
+          </button>
+          <button id="filter-star2" onclick="setEncyclopediaFilter('star2')" class="filter-tab bg-slate-100 text-slate-700 font-black py-1.5 px-1 rounded-xl text-xs">
+            ★2
+          </button>
+          <button id="filter-star3" onclick="setEncyclopediaFilter('star3')" class="filter-tab bg-slate-100 text-slate-700 font-black py-1.5 px-1 rounded-xl text-xs">
+            ★3
+          </button>
+          <button id="filter-star4" onclick="setEncyclopediaFilter('star4')" class="filter-tab bg-slate-100 text-slate-700 font-black py-1.5 px-1 rounded-xl text-xs">
+            ★4
+          </button>
+          <button id="filter-star5" onclick="setEncyclopediaFilter('star5')" class="filter-tab bg-slate-100 text-slate-700 font-black py-1.5 px-1 rounded-xl text-xs">
+            ★5
+          </button>
+        </div>
+      </div>
+
+      <!-- 虫カードグリッド（全50種類） -->
+      <div id="encyclopedia-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 w-full">
+        <!-- JSでカードを生成 -->
+      </div>
+
+      <!-- おうちのかた用リセットボタン -->
+      <div class="w-full flex justify-end mt-4">
+        <button onclick="openResetModal()" class="text-xs text-slate-400 underline hover:text-slate-600 px-2 py-1">
+          おうちのかたへ：ずかんデータをリセット
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== モーダル：虫の詳細表示 ==================== -->
+  <div id="modal-bug-detail" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="closeBugModal(event)">
+    <div id="modal-bug-card" class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-4 border-emerald-400 text-center animate-pop" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center mb-1.5">
+        <span id="modal-bug-no" class="bg-slate-800 text-white font-black text-xs px-3 py-1 rounded-full">No.1</span>
+        <span id="modal-bug-rank" class="bg-amber-300 text-amber-950 font-black text-xs px-3 py-1 rounded-full">★ ノーマル</span>
+        <span id="modal-bug-got-count" class="bg-emerald-100 text-emerald-800 font-black text-xs px-2.5 py-1 rounded-full">1ぴき</span>
+      </div>
+      <div id="modal-bug-svg" class="w-44 h-44 mx-auto my-2 bg-white/95 rounded-3xl p-3 border-2 border-slate-200 flex items-center justify-center">
+        <!-- SVG -->
+      </div>
+      <div class="mb-1">
+        <span id="modal-bug-region" class="bg-sky-100 text-sky-800 font-black text-xs px-3 py-0.5 rounded-full">🌍 にほん</span>
+      </div>
+      <h3 id="modal-bug-name" class="text-xl sm:text-2xl font-black text-slate-900 mb-2">ヤマトカブトムシ</h3>
+      <p id="modal-bug-desc" class="bg-white/90 border-2 border-amber-200 rounded-2xl p-3 text-sm sm:text-base font-bold text-slate-700 leading-relaxed mb-4">
+        せつめいぶん
+      </p>
+      <button onclick="closeBugModal()" class="btn-push w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#15803d] text-lg">
+        とじる
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：リセット確認 ==================== -->
+  <div id="modal-reset" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-4 border-rose-300 text-center animate-pop">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="text-xl font-black text-slate-800 mb-2">ずかんを さいしょに もどしますか？</h3>
+      <p class="text-sm font-bold text-slate-600 mb-4">あつめた カブトムシや クワガタムシが すべて 0しゅるいに もどります。</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="closeResetModal()" class="btn-push bg-slate-200 hover:bg-slate-300 text-slate-800 font-black py-3 rounded-2xl shadow-[0_4px_0_#94a3b8]">
+          やめる
+        </button>
+        <button onclick="confirmResetData()" class="btn-push bg-rose-500 hover:bg-rose-600 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#be123c]">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. レア度ランク設定＆難易度別排出確率テーブル
+    // =========================================================================
+    const RANK_META = {
+      1: { stars: '★', label: 'ノーマル', badgeClass: 'bg-slate-200 text-slate-700', borderClass: 'rank-1-border' },
+      2: { stars: '★★', label: 'レア', badgeClass: 'bg-sky-200 text-sky-900', borderClass: 'rank-2-border' },
+      3: { stars: '★★★', label: 'スーパーレア', badgeClass: 'bg-slate-300 text-slate-900 border border-slate-500', borderClass: 'rank-3-border' },
+      4: { stars: '★★★★', label: 'ウルトラレア', badgeClass: 'bg-amber-400 text-amber-950 border border-amber-600', borderClass: 'rank-4-border' },
+      5: { stars: '★★★★★', label: 'レジェンド', badgeClass: 'bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500 text-white shadow', borderClass: 'rank-5-border' }
+    };
+
+    // 難易度ごとのレア度排出確率（合計100%）
+    const LEVEL_PROBABILITIES = {
+      1: [
+        { rank: 1, weight: 65.0 },
+        { rank: 2, weight: 25.0 },
+        { rank: 3, weight: 8.0 },
+        { rank: 4, weight: 1.8 },
+        { rank: 5, weight: 0.2 }
+      ],
+      2: [
+        { rank: 1, weight: 35.0 },
+        { rank: 2, weight: 40.0 },
+        { rank: 3, weight: 18.0 },
+        { rank: 4, weight: 5.5 },
+        { rank: 5, weight: 1.5 }
+      ],
+      3: [
+        { rank: 1, weight: 10.0 },
+        { rank: 2, weight: 25.0 },
+        { rank: 3, weight: 35.0 },
+        { rank: 4, weight: 22.0 },
+        { rank: 5, weight: 8.0 }
+      ],
+      4: [
+        { rank: 1, weight: 0.0 },
+        { rank: 2, weight: 10.0 },
+        { rank: 3, weight: 25.0 },
+        { rank: 4, weight: 40.0 },
+        { rank: 5, weight: 25.0 }
+      ]
+    };
+
+    // =========================================================================
+    // 2. 全50種類の世界のカブトムシ（25種）・クワガタムシ（25種）データ
+    // =========================================================================
+    const BUGS_DATA = [
+      // -------------------- カブトムシのなかま（No.1 〜 No.25） --------------------
+      // ★1 ノーマル（5種）
+      {
+        id: 'kabutomushi', no: 1, category: 'kabuto', rank: 1,
+        name: 'ヤマトカブトムシ', region: 'にほん',
+        desc: 'にほんの もりで にんきナンバーワンの こんちゅう！おおきな ツノで あいてを なげとばすよ。',
+        style: { kind: 'kabuto', horn: 'yamato', body: '#5c2c16', thorax: '#46200e', stroke: '#2d1307', shine: '#9a5230' }
+      },
+      {
+        id: 'kokabutomushi', no: 2, category: 'kabuto', rank: 1,
+        name: 'コカブトムシ', region: 'にほん・アジア',
+        desc: 'ちいさいけれど とても がんじょうな カブトムシ！くちの ところに ちいさな ツノが あるよ。',
+        style: { kind: 'kabuto', horn: 'small_horn', body: '#27272a', thorax: '#18181b', stroke: '#09090b', small: true }
+      },
+      {
+        id: 'himekabuto', no: 3, category: 'kabuto', rank: 1,
+        name: 'ヒメカブト', region: 'とうなんアジア',
+        desc: 'ちいさくて かわいい カブトムシ！おこると 「キュッキュッ」と おとを だすのが とくちょうだよ。',
+        style: { kind: 'kabuto', horn: 'centaurus', body: '#78350f', thorax: '#451a03', stroke: '#1c0a00', small: true }
+      },
+      {
+        id: 'saikabuto', no: 4, category: 'kabuto', rank: 1,
+        name: 'サイカブト', region: 'にほん・アジア',
+        desc: 'どうぶつの サイのように 1ぽんの みじかい ツノを もつ カブトムシ！ヤシの きが だいすきだよ。',
+        style: { kind: 'kabuto', horn: 'rhino', body: '#451a03', thorax: '#270e02', stroke: '#000000' }
+      },
+      {
+        id: 'kuromarukabuto', no: 5, category: 'kabuto', rank: 1,
+        name: 'クロマルカブト', region: 'にほん・おきなわ',
+        desc: 'まんまるで つやつやした まっくろな カブトムシ！つちの なかに もぐるのが とっても じょうず。',
+        style: { kind: 'kabuto', horn: 'small_horn', body: '#18181b', thorax: '#09090b', stroke: '#000000', shine: '#71717a', wide: true }
+      },
+
+      // ★2 レア（5種）
+      {
+        id: 'atlas', no: 6, category: 'kabuto', rank: 2,
+        name: 'アトラスオオカブト', region: 'とうなんアジア',
+        desc: '3ぼんの ツノを もつ カブトムシ！まんなかの ツノは みじかいけれど、きしょうが あらくて げんきいっぱい。',
+        style: { kind: 'kabuto', horn: 'trident_short', body: '#14532d', thorax: '#064e3b', stroke: '#022c22', shine: '#34d399' }
+      },
+      {
+        id: 'taigohonzuno', no: 7, category: 'kabuto', rank: 2,
+        name: 'タイゴホンヅノカブト', region: 'タイ・ラオス',
+        desc: 'あたまから 1ぽん、むねから 4ほんの 5ほんヅノを もつ カブトムシ！たけやぶに すんでいるよ。',
+        style: { kind: 'kabuto', horn: 'five_horns', body: '#92400e', thorax: '#451a03', stroke: '#270e02', shine: '#f59e0b' }
+      },
+      {
+        id: 'centaurus', no: 8, category: 'kabuto', rank: 2,
+        name: 'ケンタウルスオオカブト', region: 'アフリカ',
+        desc: 'アフリカに すむ おおきな カブトムシ！あたまの ツノと むねの ツノが むかいあっているよ。',
+        style: { kind: 'kabuto', horn: 'centaurus', body: '#652b13', thorax: '#451a03', stroke: '#270e02', shine: '#b45309' }
+      },
+      {
+        id: 'sabiirokabuto', no: 9, category: 'kabuto', rank: 2,
+        name: 'サビイロカブト', region: 'とうなんアジア',
+        desc: 'てつが サビたような ざらざらした もようの カブトムシ。きの かげに かくれるのが とくいだよ。',
+        style: { kind: 'kabuto', horn: 'centaurus', body: '#7c2d12', thorax: '#57534e', stroke: '#292524', spots: true }
+      },
+      {
+        id: 'pankabuto', no: 10, category: 'kabuto', rank: 2,
+        name: 'パンカブト', region: 'みなみアメリカ',
+        desc: 'まるくて こんがり やけた パンみたいな カブトムシ！ハサミのように ツノで あいてを はさむよ。',
+        style: { kind: 'kabuto', horn: 'pincer', body: '#b45309', thorax: '#92400e', stroke: '#451a03', wide: true }
+      },
+
+      // ★3 スーパーレア（5種）
+      {
+        id: 'caucasus', no: 11, category: 'kabuto', rank: 3,
+        name: 'コーカサスオオカブト', region: 'とうなんアジア',
+        desc: '3ぼんの ながい ツノを もつ アジアの おうさま！からだは みどりいろに キラキラ ひかるよ。',
+        style: { kind: 'kabuto', horn: 'trident_long', body: '#15803d', thorax: '#166534', stroke: '#052e16', shine: '#4ade80' }
+      },
+      {
+        id: 'granti', no: 12, category: 'kabuto', rank: 3,
+        name: 'グラントシロカブト', region: 'きたアメリカ',
+        desc: 'せかいで いちばん しろい カブトムシ！しつどが たかくなると くろっぽく いろが かわる ふしぎな むし。',
+        style: { kind: 'kabuto', horn: 'white_beetle', body: '#f8fafc', thorax: '#e2e8f0', stroke: '#64748b', spots: true }
+      },
+      {
+        id: 'zoukabuto', no: 13, category: 'kabuto', rank: 3,
+        name: 'ゾウカブト', region: 'みなみアメリカ',
+        desc: 'ゾウのように どっしり おもい カブトムシ！ふとい あしで きの みきに がっしり しがみつくよ。',
+        style: { kind: 'kabuto', horn: 'elephas', body: '#57534e', thorax: '#44403c', stroke: '#1c1917', wide: true }
+      },
+      {
+        id: 'gohonzuno', no: 14, category: 'kabuto', rank: 3,
+        name: 'ゴホンヅノカブト', region: 'ミャンマー・タイ',
+        desc: 'りっぱな 5ほんの ツノが そろった うつくしい カブトムシ！あかい はねと くろい むねが かっこいい。',
+        style: { kind: 'kabuto', horn: 'five_horns', body: '#b91c1c', thorax: '#18181b', stroke: '#09090b', shine: '#fca5a5' }
+      },
+      {
+        id: 'moellenkampi', no: 15, category: 'kabuto', rank: 3,
+        name: 'モーレンカンプオオカブト', region: 'ボルネオとう',
+        desc: 'ボルネオとうに すむ 3ぼんヅノの なかま！あかみのある ちゃいろの からだが とくちょうだよ。',
+        style: { kind: 'kabuto', horn: 'trident_short', body: '#7c2d12', thorax: '#5c1d0c', stroke: '#3b0d04', shine: '#d97706' }
+      },
+
+      // ★4 ウルトラレア（5種）
+      {
+        id: 'hercules', no: 16, category: 'kabuto', rank: 4,
+        name: 'ヘラクレス・ヘラクレス', region: 'グアドループとう',
+        desc: 'せかいで いちばん おおきい カブトムシの おうさま！きいろと くろの はねに ながい ツノが じまん。',
+        style: { kind: 'kabuto', horn: 'hercules', body: '#eab308', thorax: '#1c1917', stroke: '#713f12', spots: true, brush: '#facc15' }
+      },
+      {
+        id: 'neptune', no: 17, category: 'kabuto', rank: 4,
+        name: 'ネプチューンオオカブト', region: 'みなみアメリカ',
+        desc: 'うみの かみさまの なまえを もつ カブトムシ！まっくろで ツヤツヤした ながい ツノが かっこいい。',
+        style: { kind: 'kabuto', horn: 'neptune', body: '#1e293b', thorax: '#0f172a', stroke: '#020617', shine: '#94a3b8' }
+      },
+      {
+        id: 'elephas', no: 18, category: 'kabuto', rank: 4,
+        name: 'エレファスゾウカブト', region: 'ちゅうなんべい',
+        desc: 'からだじゅうに きんいろの ふわふわした けが はえている おおきな ゾウカブト！ビロードみたいだよ。',
+        style: { kind: 'kabuto', horn: 'elephas', body: '#ca8a04', thorax: '#a16207', stroke: '#713f12', furry: true, wide: true }
+      },
+      {
+        id: 'actaeon', no: 19, category: 'kabuto', rank: 4,
+        name: 'アクティオンゾウカブト', region: 'みなみアメリカ',
+        desc: 'せかい さいだい級の おもさを ほこる パワフルな カブトムシ！よろいのような からだが むてきだよ。',
+        style: { kind: 'kabuto', horn: 'actaeon', body: '#292524', thorax: '#1c1917', stroke: '#0c0a09', wide: true }
+      },
+      {
+        id: 'margaritae', no: 20, category: 'kabuto', rank: 4,
+        name: 'マルガリータヒナカブト', region: 'エクアドル',
+        desc: 'ちいさいけれど むねの ツノが とっても ながい おしゃれな カブトムシ！あかい いろが きれいだね。',
+        style: { kind: 'kabuto', horn: 'centaurus', body: '#dc2626', thorax: '#991b1b', stroke: '#450a0a', small: true, shine: '#fecaca' }
+      },
+
+      // ★5 レジェンド（5種）
+      {
+        id: 'lichyi_blue', no: 21, category: 'kabuto', rank: 5,
+        name: 'ヘラクレス・リッキー（ブルー）', region: 'エクアドル',
+        desc: 'はねが うつくしい あおい いろに かがやく でんせつの ヘラクレスオオカブト！みつけたら ちょうラッキー！',
+        style: { kind: 'kabuto', horn: 'hercules', body: '#38bdf8', thorax: '#0f172a', stroke: '#0369a1', spots: true, brush: '#fde047' }
+      },
+      {
+        id: 'satan', no: 22, category: 'kabuto', rank: 5,
+        name: 'サタンオオカブト', region: 'ボリビア',
+        desc: 'ボリビアの たかい やまに すむ まぼろしの カブトムシ！ツノの うらがわに きんいろの けが はえているよ。',
+        style: { kind: 'kabuto', horn: 'satan', body: '#18181b', thorax: '#09090b', stroke: '#000000', shine: '#71717a', brush: '#f59e0b' }
+      },
+      {
+        id: 'occidentalis', no: 23, category: 'kabuto', rank: 5,
+        name: 'ヘラクレス・オキシデンタリス', region: 'エクアドル・パナマ',
+        desc: 'まっすぐ のびた ほそめの ツノと、きいろく かがやく はねが うつくしい レアな ヘラクレスの なかまだよ！',
+        style: { kind: 'kabuto', horn: 'hercules', body: '#fde047', thorax: '#1c1917', stroke: '#854d0e', spots: false, brush: '#fef08a' }
+      },
+      {
+        id: 'goliath', no: 24, category: 'kabuto', rank: 5,
+        name: 'ゴライアスオオツノハナムグリ', region: 'アフリカ',
+        desc: 'せかいで いちばん おもたい こんちゅうの ひとつ！しろと くろの しまもようが まるで ゼブラみたい！',
+        style: { kind: 'kabuto', horn: 'goliath', body: '#f8fafc', thorax: '#1e293b', stroke: '#0f172a', zebra: true, wide: true }
+      },
+      {
+        id: 'gyas', no: 25, category: 'kabuto', rank: 5,
+        name: 'ギアスゾウカブト', region: 'ブラジル',
+        desc: 'ブラジルの もりに すむ まぼろしの ゾウカブト！きんいろと ちゃいろが まざった こうきゅう感あふれる むし。',
+        style: { kind: 'kabuto', horn: 'elephas', body: '#d97706', thorax: '#78350f', stroke: '#451a03', furry: true, wide: true }
+      },
+
+      // -------------------- クワガタムシのなかま（No.26 〜 No.50） --------------------
+      // ★1 ノーマル（5種）
+      {
+        id: 'kokuwagata', no: 26, category: 'kuwagata', rank: 1,
+        name: 'コクワガタ', region: 'にほん',
+        desc: 'みぢかな もりや こうえんにも すんでいるよ。ちいさいけれど ながいきする やさしい クワガタムシ。',
+        style: { kind: 'kuwagata', mandible: 'ookuwa', body: '#27272a', thorax: '#18181b', stroke: '#09090b', small: true }
+      },
+      {
+        id: 'nokogiri', no: 27, category: 'kuwagata', rank: 1,
+        name: 'ノコギリクワガタ', region: 'にほん',
+        desc: 'すいぎゅうのように まがった 「すいぎゅうアゴ」が かっこいい！あかい からだの ものも いるよ。',
+        style: { kind: 'kuwagata', mandible: 'nokogiri', body: '#991b1b', thorax: '#7f1d1d', stroke: '#450a0a', shine: '#f87171' }
+      },
+      {
+        id: 'hirata', no: 28, category: 'kuwagata', rank: 1,
+        name: 'ヒラタクワガタ', region: 'にほん',
+        desc: 'たいらな からだで きの すきまに はいるのが とくい！ちからが つよくて けんかが だいすきだよ。',
+        style: { kind: 'kuwagata', mandible: 'hirata', body: '#1c1917', thorax: '#0c0a09', stroke: '#000000' }
+      },
+      {
+        id: 'miyama', no: 29, category: 'kuwagata', rank: 1,
+        name: 'ミヤマクワガタ', region: 'にほん',
+        desc: 'すずしい もりに すむ クワガタ。あたまの うしろに おおきな 「みみ」のような でっぱりが あるよ！',
+        style: { kind: 'kuwagata', mandible: 'miyama', body: '#78350f', thorax: '#5c280b', stroke: '#451a03', crown: true }
+      },
+      {
+        id: 'sujikuwagata', no: 30, category: 'kuwagata', rank: 1,
+        name: 'スジクワガタ', region: 'にほん',
+        desc: 'ちいさい ときは はねに たての スジもようが ある クワガタムシ！やまの もりに すんでいるよ。',
+        style: { kind: 'kuwagata', mandible: 'ookuwa', body: '#3f3f46', thorax: '#27272a', stroke: '#18181b', small: true, stripes: true }
+      },
+
+      // ★2 レア（5種）
+      {
+        id: 'akaashi', no: 31, category: 'kuwagata', rank: 2,
+        name: 'アカアシクワガタ', region: 'にほん',
+        desc: 'おなかの がわや あしの つけねが あかい クワガタムシ！すずしい やまの ほうに すんでいるよ。',
+        style: { kind: 'kuwagata', mandible: 'nokogiri', body: '#18181b', thorax: '#09090b', stroke: '#000000', legColor: '#dc2626' }
+      },
+      {
+        id: 'mandibularis', no: 32, category: 'kuwagata', rank: 2,
+        name: 'マンディブラリスフタマタクワガタ', region: 'スマトラとう',
+        desc: 'アゴの さきが ふたつに わかれている クワガタムシ！とても こうげきてきで つよい せんしだよ。',
+        style: { kind: 'kuwagata', mandible: 'futamata', body: '#3f3f46', thorax: '#27272a', stroke: '#18181b' }
+      },
+      {
+        id: 'seaka', no: 33, category: 'kuwagata', rank: 2,
+        name: 'セアカフタマタクワガタ', region: 'とうなんアジア',
+        desc: 'せなかの はねが あかくて きれいな フタマタクワガタ！まんなかが くろい Vじもように なっているよ。',
+        style: { kind: 'kuwagata', mandible: 'futamata', body: '#dc2626', thorax: '#18181b', stroke: '#450a0a', vPattern: true }
+      },
+      {
+        id: 'palawan', no: 34, category: 'kuwagata', rank: 2,
+        name: 'パラワンオオヒラタクワガタ', region: 'フィリピン',
+        desc: 'せかいで さいきょうクラスの パワーを もつ クワガタ！おおきくて たいらな からだが とくちょうだよ。',
+        style: { kind: 'kuwagata', mandible: 'hirata_long', body: '#18181b', thorax: '#09090b', stroke: '#000000' }
+      },
+      {
+        id: 'sumatra', no: 35, category: 'kuwagata', rank: 2,
+        name: 'スマトラオオヒラタクワガタ', region: 'スマトラとう',
+        desc: 'パラワンよりも ふとくて がっしりした アゴを もつ おおもの！はさむ ちからは せかいいちかも！',
+        style: { kind: 'kuwagata', mandible: 'hirata', body: '#09090b', thorax: '#000000', stroke: '#000000', wide: true }
+      },
+
+      // ★3 スーパーレア（5種）
+      {
+        id: 'ookuwagata', no: 36, category: 'kuwagata', rank: 3,
+        name: 'オオクワガタ', region: 'にほん',
+        desc: '「くろい ダイヤ」と よばれる にほんの レアな クワガタ！ふとくて がっしりした アゴが じまん。',
+        style: { kind: 'kuwagata', mandible: 'ookuwa', body: '#18181b', thorax: '#09090b', stroke: '#000000', shine: '#71717a' }
+      },
+      {
+        id: 'giraffa', no: 37, category: 'kuwagata', rank: 3,
+        name: 'ギラファノコギリクワガタ', region: 'とうなんアジア',
+        desc: 'せかいで いちばん ながい クワガタムシ！ギザギザの おおきな アゴが ちょうかっこいい！',
+        style: { kind: 'kuwagata', mandible: 'giraffa', body: '#27272a', thorax: '#18181b', stroke: '#09090b' }
+      },
+      {
+        id: 'alces', no: 38, category: 'kuwagata', rank: 3,
+        name: 'アルケスツヤクワガタ', region: 'フィリピン',
+        desc: 'はばひろくて おおきな あたまと、ふとくて つよい アゴを もつ ツヤクワガタの おうさま！',
+        style: { kind: 'kuwagata', mandible: 'hirata_long', body: '#18181b', thorax: '#09090b', stroke: '#000000', shine: '#94a3b8', wide: true }
+      },
+      {
+        id: 'cervus', no: 39, category: 'kuwagata', rank: 3,
+        name: 'ヨーロッパミヤマクワガタ', region: 'ヨーロッパ',
+        desc: 'ヨーロッパに すむ おおきな ミヤマクワガタ！あかい 大アゴと おおきな あたまの かんむりが かっこいい！',
+        style: { kind: 'kuwagata', mandible: 'miyama', body: '#451a03', thorax: '#270e02', stroke: '#000000', crown: true, jawColor: '#991b1b' }
+      },
+      {
+        id: 'tokara', no: 40, category: 'kuwagata', rank: 3,
+        name: 'トカラノコギリクワガタ', region: 'にほん・トカラれっとう',
+        desc: 'かごしまけんの トカラれっとうだけに すむ オレンジいろの きれいな ノコギリクワガタ！',
+        style: { kind: 'kuwagata', mandible: 'nokogiri', body: '#ea580c', thorax: '#c2410c', stroke: '#7c2d12', shine: '#fed7aa' }
+      },
+
+      // ★4 ウルトラレア（5種）
+      {
+        id: 'nijiiro', no: 41, category: 'kuwagata', rank: 4,
+        name: 'ニジイロクワガタ', region: 'オーストラリア',
+        desc: 'せかいで いちばん きれいな クワガタムシ！にじいろに キラキラ かがやく からだが とくちょうだよ。',
+        style: { kind: 'kuwagata', mandible: 'nijiiro', body: 'rainbow', thorax: 'rainbow', stroke: '#4c1d95', jawColor: '#dc2626' }
+      },
+      {
+        id: 'tarandus', no: 42, category: 'kuwagata', rank: 4,
+        name: 'タランドゥスオオツヤクワガタ', region: 'アフリカ',
+        desc: 'かがみのように ピカピカ ひかる くろい からだ！おこると 「ブルルル」と ふるえる へんしんクワガタ。',
+        style: { kind: 'kuwagata', mandible: 'tarandus', body: '#09090b', thorax: '#000000', stroke: '#000000', shine: '#e2e8f0', legColor: '#ea580c' }
+      },
+      {
+        id: 'rosenberg', no: 43, category: 'kuwagata', rank: 4,
+        name: 'ローゼンベルグオウゴンオニクワガタ', region: 'ジャワとう',
+        desc: 'からだじゅうが ピカピカの きんいろに かがやく ほうせきみたいな クワガタ！あしも きんいろだよ。',
+        style: { kind: 'kuwagata', mandible: 'ougon', body: '#eab308', thorax: '#ca8a04', stroke: '#713f12', shine: '#fef08a', legColor: '#ca8a04' }
+      },
+      {
+        id: 'metallifer', no: 44, category: 'kuwagata', rank: 4,
+        name: 'メタリフェルホソアカクワガタ', region: 'インドネシア',
+        desc: 'からだの はんぶん くらいある ほそくて ながい アゴが とくちょう！きんぞくみたいに キラキラ ひかるよ。',
+        style: { kind: 'kuwagata', mandible: 'hosoaka', body: '#b45309', thorax: '#92400e', stroke: '#451a03', shine: '#fde047' }
+      },
+      {
+        id: 'antaeus', no: 45, category: 'kuwagata', rank: 4,
+        name: 'アンタエウスオオクワガタ', region: 'ヒマラヤ・アジア',
+        desc: 'たかい やまに すむ おおきな オオクワガタ！ぶあつくて どっしりした からだで パワー まんてん！',
+        style: { kind: 'kuwagata', mandible: 'ookuwa', body: '#09090b', thorax: '#000000', stroke: '#000000', shine: '#cbd5e1', wide: true }
+      },
+
+      // ★5 レジェンド（5種）
+      {
+        id: 'moellenkampi_gold', no: 46, category: 'kuwagata', rank: 5,
+        name: 'モーレンカンプオウゴンオニクワガタ', region: 'ボルネオとう',
+        desc: 'ローゼンベルグよりも さらに めずらしい まぼろしの きんいろクワガタ！おひさまみたいに かがやくよ。',
+        style: { kind: 'kuwagata', mandible: 'ougon', body: '#facc15', thorax: '#eab308', stroke: '#854d0e', shine: '#ffffff', legColor: '#eab308' }
+      },
+      {
+        id: 'regius', no: 47, category: 'kuwagata', rank: 5,
+        name: 'レギウスオオツヤクワガタ', region: 'アフリカ・カメルーン',
+        desc: 'タランドゥスの きょうだいで、まっくろで ツヤツヤの よろいを まとった アフリカの こうていクワガタ！',
+        style: { kind: 'kuwagata', mandible: 'tarandus', body: '#18181b', thorax: '#09090b', stroke: '#000000', shine: '#f8fafc' }
+      },
+      {
+        id: 'papua_sp', no: 48, category: 'kuwagata', rank: 5,
+        name: 'パプアキンイロクワガタ（スペシャル）', region: 'ニューギニア',
+        desc: 'エメラルドグリーンと むらさき、きんいろが まざりあった とくべつな ほうせきクワガタ！',
+        style: { kind: 'kuwagata', mandible: 'nijiiro', body: '#10b981', thorax: '#8b5cf6', stroke: '#3b0764', small: true, jawColor: '#facc15', shine: '#fef08a' }
+      },
+      {
+        id: 'curvidens_gold', no: 49, category: 'kuwagata', rank: 5,
+        name: 'クルビデンスオオクワガタ（おうごん）', region: 'アジアの やまおく',
+        desc: 'とくべつな おうごんいろの よろいを まとった でんせつの オオクワガタ！みつけたら すごすぎる！',
+        style: { kind: 'kuwagata', mandible: 'ookuwa', body: '#eab308', thorax: '#b45309', stroke: '#713f12', shine: '#fef9c3' }
+      },
+      {
+        id: 'intermedia_legend', no: 50, category: 'kuwagata', rank: 5,
+        name: 'インターメディアツヤクワガタ（でんせつ）', region: 'フィリピン',
+        desc: '50しゅるいの さいごを かざる でんせつの ツヤクワガタ！ながい アゴと かがやく はねが さいきょう！',
+        style: { kind: 'kuwagata', mandible: 'giraffa', body: '#f59e0b', thorax: '#18181b', stroke: '#451a03', shine: '#fef08a', jawColor: '#18181b' }
+      }
+    ];
+
+    // パラメトリックSVGレンダラー（50種類それぞれの特徴を描き分け）
+    function renderBugSVG(bug) {
+      const s = bug.style;
+      const uid = bug.id;
+      const legCol = s.legColor || s.stroke;
+      const jawCol = s.jawColor || s.thorax;
+      const rx = s.wide ? 26 : (s.small ? 18 : 21);
+      const ry = s.small ? 21 : 25;
+
+      const defs = s.body === 'rainbow' ? `
+        <defs>
+          <linearGradient id="grad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ef4444"/>
+            <stop offset="32%" stop-color="#eab308"/>
+            <stop offset="66%" stop-color="#22c55e"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>` : '';
+
+      const bodyFill = s.body === 'rainbow' ? `url(#grad-${uid})` : s.body;
+      const thoraxFill = s.thorax === 'rainbow' ? `url(#grad-${uid})` : s.thorax;
+
+      const legs = `
+        <g stroke="${legCol}" stroke-width="3.5" stroke-linecap="round" fill="none">
+          <path d="M44 58 L24 44 L18 30" /><path d="M76 58 L96 44 L102 30" />
+          <path d="M41 75 L19 75 L14 88" /><path d="M79 75 L101 75 L106 88" />
+          <path d="M44 90 L25 104 L21 114" /><path d="M76 90 L95 104 L99 114" />
+        </g>`;
+
+      let patterns = '';
+      if (s.spots) {
+        patterns += `
+          <circle cx="51" cy="74" r="2.4" fill="#1c1917" opacity="0.75"/>
+          <circle cx="69" cy="80" r="2.8" fill="#1c1917" opacity="0.75"/>
+          <circle cx="52" cy="90" r="2" fill="#1c1917" opacity="0.75"/>
+          <circle cx="67" cy="95" r="2.2" fill="#1c1917" opacity="0.75"/>`;
+      }
+      if (s.zebra) {
+        patterns += `
+          <path d="M42 72 Q60 66 78 72 M40 84 Q60 78 80 84 M43 96 Q60 90 77 96" stroke="#0f172a" stroke-width="4" fill="none"/>`;
+      }
+      if (s.vPattern) {
+        patterns += `
+          <path d="M44 60 L60 95 L76 60 Z" fill="#18181b"/>`;
+      }
+      if (s.stripes) {
+        patterns += `
+          <line x1="51" y1="66" x2="51" y2="100" stroke="#09090b" stroke-width="1.5" opacity="0.6"/>
+          <line x1="69" y1="66" x2="69" y2="100" stroke="#09090b" stroke-width="1.5" opacity="0.6"/>`;
+      }
+      if (s.furry) {
+        patterns += `
+          <ellipse cx="60" cy="82" rx="${rx - 3}" ry="${ry - 3}" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="2,3" opacity="0.7"/>`;
+      }
+      if (s.shine) {
+        patterns += `
+          <ellipse cx="50" cy="78" rx="3.8" ry="12" fill="${s.shine}" opacity="0.48" transform="rotate(-6 50 78)"/>`;
+      }
+
+      if (s.kind === 'kabuto') {
+        let horns = '';
+        switch (s.horn) {
+          case 'yamato':
+            horns = `
+              <path d="M60 50 L60 41 M56 42 L64 42" stroke="${s.stroke}" stroke-width="3" stroke-linecap="round"/>
+              <path d="M60 43 L60 15 L49 7 M60 15 L71 7 M53 10 L56 13 M67 10 L64 13" stroke="${s.stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+            break;
+          case 'small_horn':
+            horns = `
+              <path d="M60 44 L60 32 M57 34 L63 34" stroke="${s.stroke}" stroke-width="3.5" stroke-linecap="round"/>`;
+            break;
+          case 'rhino':
+            horns = `
+              <path d="M60 44 Q56 30 60 22" stroke="${s.stroke}" stroke-width="5.5" stroke-linecap="round" fill="none"/>`;
+            break;
+          case 'hercules':
+            horns = `
+              <path d="M60 54 L60 5 Q63 3 66 8" stroke="${thoraxFill}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M60 48 L60 22 L65 25" stroke="${s.stroke}" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <line x1="62" y1="15" x2="62" y2="35" stroke="${s.brush || '#facc15'}" stroke-width="2" stroke-dasharray="2,2"/>`;
+            break;
+          case 'neptune':
+            horns = `
+              <path d="M60 54 L60 6" stroke="${thoraxFill}" stroke-width="5" stroke-linecap="round"/>
+              <path d="M60 48 L60 18" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M46 54 L42 43 M74 54 L78 43" stroke="${thoraxFill}" stroke-width="3" stroke-linecap="round"/>`;
+            break;
+          case 'satan':
+            horns = `
+              <path d="M60 54 Q52 26 62 10" stroke="${thoraxFill}" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <path d="M60 46 Q67 30 61 20" stroke="#3f3f46" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <line x1="57" y1="16" x2="57" y2="34" stroke="${s.brush}" stroke-width="2.5" stroke-dasharray="2,2"/>`;
+            break;
+          case 'trident_long':
+            horns = `
+              <path d="M42 56 Q32 30 44 8" stroke="${s.stroke}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M78 56 Q88 30 76 8" stroke="${s.stroke}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M60 48 L60 10" stroke="${thoraxFill}" stroke-width="4.2" stroke-linecap="round"/>`;
+            break;
+          case 'trident_short':
+            horns = `
+              <path d="M43 56 Q34 32 46 11" stroke="${s.stroke}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M77 56 Q86 32 74 11" stroke="${s.stroke}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M60 48 L60 24" stroke="${thoraxFill}" stroke-width="4" stroke-linecap="round"/>`;
+            break;
+          case 'elephas':
+            horns = `
+              <path d="M60 52 L60 12 L55 7 M60 12 L65 7" stroke="${s.stroke}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M46 52 L42 41 M74 52 L78 41" stroke="${s.stroke}" stroke-width="3.5" stroke-linecap="round"/>`;
+            break;
+          case 'actaeon':
+            horns = `
+              <path d="M60 50 L60 14 L54 9 M60 14 L66 9" stroke="${thoraxFill}" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+              <path d="M44 50 L39 36 M76 50 L81 36" stroke="${thoraxFill}" stroke-width="4.5" stroke-linecap="round"/>`;
+            break;
+          case 'centaurus':
+            horns = `
+              <path d="M60 52 Q54 34 60 22" stroke="${s.stroke}" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M60 45 Q66 26 60 11" stroke="${s.stroke}" stroke-width="4.5" stroke-linecap="round" fill="none"/>`;
+            break;
+          case 'white_beetle':
+            horns = `
+              <path d="M60 53 L60 14" stroke="${s.stroke}" stroke-width="5" stroke-linecap="round"/>
+              <path d="M60 46 L60 20" stroke="${thoraxFill}" stroke-width="3.5" stroke-linecap="round"/>`;
+            break;
+          case 'five_horns':
+            horns = `
+              <path d="M60 54 Q52 24 60 8" stroke="${s.stroke}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M45 54 L36 32 M75 54 L84 32 M50 52 L44 38 M70 52 L76 38" stroke="${s.stroke}" stroke-width="3" stroke-linecap="round"/>`;
+            break;
+          case 'pincer':
+            horns = `
+              <path d="M60 53 Q48 34 59 18" stroke="${s.stroke}" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M60 45 Q72 30 61 18" stroke="${s.stroke}" stroke-width="4.5" stroke-linecap="round" fill="none"/>`;
+            break;
+          case 'goliath':
+            horns = `
+              <path d="M55 43 L50 28 L45 31 M65 43 L70 28 L75 31" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+            break;
+        }
+
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            ${defs}
+            ${legs}
+            <ellipse cx="60" cy="82" rx="${rx}" ry="${ry}" fill="${bodyFill}" stroke="${s.stroke}" stroke-width="2.5"/>
+            <line x1="60" y1="${82 - ry + 2}" x2="60" y2="${82 + ry - 1}" stroke="${s.stroke}" stroke-width="2"/>
+            ${patterns}
+            <path d="M${60 - rx + 2} 60 Q60 46 ${60 + rx - 2} 60 L${60 + rx - 5} 67 Q60 61 ${60 - rx + 5} 67 Z" fill="${thoraxFill}" stroke="${s.stroke}" stroke-width="2"/>
+            <ellipse cx="60" cy="46" rx="12" ry="8" fill="${thoraxFill}"/>
+            ${horns}
+          </svg>`;
+      } else {
+        let mandibles = '';
+        switch (s.mandible) {
+          case 'ookuwa':
+            mandibles = `
+              <path d="M45 38 Q36 18 55 12" stroke="${jawCol}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M75 38 Q84 18 65 12" stroke="${jawCol}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M45 24 L53 24 M75 24 L67 24" stroke="${jawCol}" stroke-width="3.5" stroke-linecap="round"/>`;
+            break;
+          case 'nokogiri':
+            mandibles = `
+              <path d="M47 40 C34 27 37 13 55 10" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M73 40 C86 27 83 13 65 10" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M43 24 L48 24 M77 24 L72 24" stroke="${jawCol}" stroke-width="2.5" stroke-linecap="round"/>`;
+            break;
+          case 'miyama':
+            mandibles = `
+              <path d="M46 38 Q40 20 53 10 M51 14 L56 12" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M74 38 Q80 20 67 10 M69 14 L64 12" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" fill="none"/>`;
+            break;
+          case 'hirata':
+            mandibles = `
+              <path d="M44 39 L43 16 Q44 12 53 12" stroke="${jawCol}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M76 39 L77 16 Q76 12 67 12" stroke="${jawCol}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M44 28 L51 28 M76 28 L69 28" stroke="${jawCol}" stroke-width="3.5" stroke-linecap="round"/>`;
+            break;
+          case 'hirata_long':
+            mandibles = `
+              <path d="M44 39 L43 12 Q44 8 53 8" stroke="${jawCol}" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M76 39 L77 12 Q76 8 67 8" stroke="${jawCol}" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M44 26 L50 26 M76 26 L70 26" stroke="${jawCol}" stroke-width="3" stroke-linecap="round"/>`;
+            break;
+          case 'giraffa':
+            mandibles = `
+              <path d="M48 41 Q41 20 54 5" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M72 41 Q79 20 66 5" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M47 26 L52 26 M48 18 L53 18 M73 26 L68 26 M72 18 L67 18" stroke="${jawCol}" stroke-width="2.5" stroke-linecap="round"/>`;
+            break;
+          case 'futamata':
+            mandibles = `
+              <path d="M46 40 L43 12 L52 8 M43 16 L51 17" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M74 40 L77 12 L68 8 M77 16 L69 17" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+            break;
+          case 'nijiiro':
+            mandibles = `
+              <path d="M47 38 Q42 20 53 12" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M73 38 Q78 20 67 12" stroke="${jawCol}" stroke-width="4.5" stroke-linecap="round" fill="none"/>`;
+            break;
+          case 'tarandus':
+            mandibles = `
+              <path d="M45 38 Q37 22 54 13" stroke="${jawCol}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M75 38 Q83 22 66 13" stroke="${jawCol}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M44 26 L51 24 M76 26 L69 24" stroke="${jawCol}" stroke-width="3" stroke-linecap="round"/>`;
+            break;
+          case 'ougon':
+            mandibles = `
+              <path d="M46 39 Q39 20 54 12" stroke="${jawCol}" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M74 39 Q81 20 66 12" stroke="${jawCol}" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M45 25 L52 25 M75 25 L68 25" stroke="${jawCol}" stroke-width="2.5" stroke-linecap="round"/>`;
+            break;
+          case 'hosoaka':
+            mandibles = `
+              <path d="M48 40 L45 7 L53 5" stroke="${jawCol}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M72 40 L75 7 L67 5" stroke="${jawCol}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M47 22 L51 22 M73 22 L69 22" stroke="${jawCol}" stroke-width="2" stroke-linecap="round"/>`;
+            break;
+        }
+
+        const headShape = s.crown
+          ? `<path d="M37 38 L83 38 L77 49 L43 49 Z" fill="${thoraxFill}"/>`
+          : `<rect x="${60 - rx + 4}" y="38" width="${(rx - 4) * 2}" height="11" rx="3" fill="${thoraxFill}"/>`;
+
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            ${defs}
+            ${legs}
+            <ellipse cx="60" cy="83" rx="${rx}" ry="${ry}" fill="${bodyFill}" stroke="${s.stroke}" stroke-width="2.5"/>
+            <line x1="60" y1="${83 - ry + 2}" x2="60" y2="${83 + ry - 1}" stroke="${s.stroke}" stroke-width="2"/>
+            ${patterns}
+            <rect x="${60 - rx + 1}" y="48" width="${(rx - 1) * 2}" height="14" rx="5" fill="${thoraxFill}" stroke="${s.stroke}" stroke-width="1.5"/>
+            ${headShape}
+            ${mandibles}
+          </svg>`;
+      }
+    }
+
+    // =========================================================================
+    // 3. アプリ状態とローカルストレージ管理（ゲット回数も記録）
+    // =========================================================================
+    const STORAGE_KEY_V3 = 'kids_clock_bug_collection_v3'; // { id: count } 形式
+    const STORAGE_KEY_V2 = 'kids_clock_bug_collection_v2'; // [id, ...] 形式
+    const STORAGE_KEY_V1 = 'kids_clock_bug_collection_v1';
+
+    let bugCounts = {}; // 例: { kabutomushi: 2, hercules: 1 }
+    let encyclopediaFilter = 'all';
+
+    let soundEnabled = true;
+    let currentMode = 'home';
+    let currentLevel = 1;
+    let streakCount = 0;      // 連続ノーミス正解数（0〜5）
+    let targetHour = 3;
+    let targetMinute = 0;
+    let isAnswering = false;
+    let hintVisible = false;
+
+    let freeTotalMinutes = 180;
+    let isDraggingClock = false;
+
+    function initApp() {
+      loadCollection();
+      buildClockFace();
+      updateCollectionCounters();
+
+      // トップ画面の飾りSVG挿入
+      const hercules = BUGS_DATA.find(b => b.id === 'hercules');
+      const nijiiro = BUGS_DATA.find(b => b.id === 'nijiiro');
+      document.getElementById('home-deco-1').innerHTML = renderBugSVG(hercules);
+      document.getElementById('home-deco-2').innerHTML = renderBugSVG(nijiiro);
+
+      setupClockDragEvents();
+    }
+
+    function loadCollection() {
+      try {
+        const savedV3 = localStorage.getItem(STORAGE_KEY_V3);
+        if (savedV3) {
+          bugCounts = JSON.parse(savedV3) || {};
+          return;
+        }
+        // 旧バージョン（v2 / v1）からのデータ引き継ぎ
+        const oldRaw = localStorage.getItem(STORAGE_KEY_V2) || localStorage.getItem(STORAGE_KEY_V1);
+        if (oldRaw) {
+          const oldArr = JSON.parse(oldRaw);
+          if (Array.isArray(oldArr)) {
+            const validIds = new Set(BUGS_DATA.map(b => b.id));
+            oldArr.forEach(id => {
+              if (validIds.has(id)) {
+                bugCounts[id] = (bugCounts[id] || 0) + 1;
+              }
+            });
+            saveCollection();
+          }
+        }
+      } catch (e) {
+        bugCounts = {};
+      }
+    }
+
+    function saveCollection() {
+      try {
+        localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(bugCounts));
+      } catch (e) {
+        console.warn('保存できませんでした');
+      }
+      updateCollectionCounters();
+    }
+
+    function getUniqueCollectedCount() {
+      return BUGS_DATA.filter(b => (bugCounts[b.id] || 0) > 0).length;
+    }
+
+    function updateCollectionCounters() {
+      const unlocked = getUniqueCollectedCount();
+      const total = BUGS_DATA.length;
+      const percent = Math.round((unlocked / total) * 100);
+
+      document.getElementById('header-collection-count').textContent = `${unlocked} / ${total} しゅるい`;
+
+      const encCount = document.getElementById('encyclopedia-count');
+      const encPercent = document.getElementById('encyclopedia-percent');
+      const encBar = document.getElementById('encyclopedia-progress-fill');
+      if (encCount) encCount.textContent = `${unlocked} / ${total} しゅるい ゲット！`;
+      if (encPercent) encPercent.textContent = `${percent}% かんせい`;
+      if (encBar) encBar.style.width = `${percent}%`;
+    }
+
+    // =========================================================================
+    // 4. Web Audio API 効果音システム
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playTickSound();
+    }
+
+    function playTone(freq, type, startTime, duration, volume = 0.25) {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(volume, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    }
+
+    function playCorrectSound() {
+      const ctx = getAudioContext();
+      if (!ctx || !soundEnabled) return;
+      const now = ctx.currentTime;
+      playTone(987.77, 'triangle', now, 0.18, 0.25);
+      playTone(783.99, 'triangle', now + 0.16, 0.45, 0.25);
+    }
+
+    function playWrongSound() {
+      const ctx = getAudioContext();
+      if (!ctx || !soundEnabled) return;
+      const now = ctx.currentTime;
+      playTone(145, 'sawtooth', now, 0.22, 0.22);
+      playTone(120, 'sawtooth', now + 0.2, 0.35, 0.22);
+    }
+
+    function playTickSound() {
+      const ctx = getAudioContext();
+      if (!ctx || !soundEnabled) return;
+      const now = ctx.currentTime;
+      playTone(800, 'sine', now, 0.03, 0.08);
+    }
+
+    function playFanfareSound(rank = 1) {
+      const ctx = getAudioContext();
+      if (!ctx || !soundEnabled) return;
+      const now = ctx.currentTime;
+      const notes = rank >= 4
+        ? [523.25, 659.25, 783.99, 1046.50, 987.77, 1046.50, 1318.51]
+        : [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+      const times = [0, 0.11, 0.22, 0.33, 0.50, 0.64, 0.80];
+      const durs  = [0.11, 0.11, 0.11, 0.16, 0.13, 0.15, 0.60];
+      notes.forEach((freq, i) => {
+        playTone(freq, 'triangle', now + times[i], durs[i], 0.3);
+      });
+    }
+
+    // =========================================================================
+    // 5. 画面遷移管理
+    // =========================================================================
+    function hideAllScreens() {
+      ['screen-home', 'screen-difficulty', 'screen-clock', 'screen-reward', 'screen-encyclopedia'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function goHome() {
+      currentMode = 'home';
+      hideAllScreens();
+      document.getElementById('screen-home').classList.remove('hidden');
+    }
+
+    function showDifficultySelect() {
+      hideAllScreens();
+      document.getElementById('screen-difficulty').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. アナログ時計の描画とヒント表示
+    // =========================================================================
+    function buildClockFace() {
+      const ticksGroup = document.getElementById('clock-ticks');
+      const numbersGroup = document.getElementById('clock-numbers');
+      const minuteHintsGroup = document.getElementById('clock-minute-hints');
+
+      ticksGroup.innerHTML = '';
+      numbersGroup.innerHTML = '';
+      minuteHintsGroup.innerHTML = '';
+
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6) * Math.PI / 180;
+        const isHour = i % 5 === 0;
+        const rOuter = 122;
+        const rInner = isHour ? 110 : 116;
+
+        const x1 = 150 + rInner * Math.sin(angle);
+        const y1 = 150 - rInner * Math.cos(angle);
+        const x2 = 150 + rOuter * Math.sin(angle);
+        const y2 = 150 - rOuter * Math.cos(angle);
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', isHour ? '#1e293b' : '#94a3b8');
+        line.setAttribute('stroke-width', isHour ? '3.5' : '1.5');
+        line.setAttribute('stroke-linecap', 'round');
+        ticksGroup.appendChild(line);
+      }
+
+      for (let h = 1; h <= 12; h++) {
+        const angle = (h * 30) * Math.PI / 180;
+        
+        const rNum = 92;
+        const nx = 150 + rNum * Math.sin(angle);
+        const ny = 150 - rNum * Math.cos(angle);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', nx);
+        text.setAttribute('y', ny);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dominant-baseline', 'central');
+        text.setAttribute('font-size', '22');
+        text.setAttribute('font-weight', '900');
+        text.setAttribute('fill', '#1e293b');
+        text.textContent = h;
+        numbersGroup.appendChild(text);
+
+        const rMin = 143;
+        const mx = 150 + rMin * Math.sin(angle);
+        const my = 150 - rMin * Math.cos(angle);
+
+        const mBadge = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        mBadge.setAttribute('cx', mx);
+        mBadge.setAttribute('cy', my);
+        mBadge.setAttribute('r', '11');
+        mBadge.setAttribute('fill', '#dbeafe');
+        mBadge.setAttribute('stroke', '#3b82f6');
+        mBadge.setAttribute('stroke-width', '1.5');
+        minuteHintsGroup.appendChild(mBadge);
+
+        const mText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        mText.setAttribute('x', mx);
+        mText.setAttribute('y', my);
+        mText.setAttribute('text-anchor', 'middle');
+        mText.setAttribute('dominant-baseline', 'central');
+        mText.setAttribute('font-size', '11');
+        mText.setAttribute('font-weight', '900');
+        mText.setAttribute('fill', '#1d4ed8');
+        mText.textContent = h * 5;
+        minuteHintsGroup.appendChild(mText);
+      }
+    }
+
+    function updateClockHands(hour, minute) {
+      const minuteAngle = minute * 6;
+      const hourAngle = ((hour % 12) + minute / 60) * 30;
+
+      document.getElementById('minute-hand-group').setAttribute('transform', `rotate(${minuteAngle} 150 150)`);
+      document.getElementById('hour-hand-group').setAttribute('transform', `rotate(${hourAngle} 150 150)`);
+
+      const startDeg = (hour % 12) * 30;
+      const endDeg = startDeg + 30;
+      const r = 124;
+      const startRad = (startDeg - 90) * Math.PI / 180;
+      const endRad = (endDeg - 90) * Math.PI / 180;
+
+      const x1 = 150 + r * Math.cos(startRad);
+      const y1 = 150 + r * Math.sin(startRad);
+      const x2 = 150 + r * Math.cos(endRad);
+      const y2 = 150 + r * Math.sin(endRad);
+
+      const sectorPath = `M 150 150 L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`;
+      document.getElementById('hint-sector').setAttribute('d', sectorPath);
+    }
+
+    function toggleHint() {
+      hintVisible = !hintVisible;
+      applyHintVisibility();
+    }
+
+    function applyHintVisibility() {
+      const sector = document.getElementById('hint-sector');
+      const minHints = document.getElementById('clock-minute-hints');
+      const btnText = document.getElementById('hint-btn-text');
+
+      if (hintVisible) {
+        sector.classList.remove('hidden');
+        minHints.classList.remove('hidden');
+        btnText.textContent = 'ヒントを かくす';
+      } else {
+        sector.classList.add('hidden');
+        minHints.classList.add('hidden');
+        btnText.textContent = 'ヒントを みる';
+      }
+    }
+
+    // =========================================================================
+    // 7. 時刻の日本語表記フォーマット（ひらがなのみ）
+    // =========================================================================
+    function formatTimeJapanese(hour, minute, useHan = false) {
+      if (minute === 0) {
+        return `${hour}じ`;
+      }
+      if (useHan && minute === 30) {
+        return `${hour}じ はん`;
+      }
+      const punMinutes = [1, 3, 4, 6, 8, 10, 11, 13, 14, 16, 18, 20, 21, 23, 24, 26, 28, 30, 31, 33, 34, 36, 38, 40, 41, 43, 44, 46, 48, 50, 51, 53, 54, 56, 58];
+      const suffix = punMinutes.includes(minute) ? 'ぷん' : 'ふん';
+      return `${hour}じ ${minute}${suffix}`;
+    }
+
+    // =========================================================================
+    // 8. クイズモード（5問連続ノーミス＆レア度抽選ロジック）
+    // =========================================================================
+    function startQuiz(level) {
+      currentMode = 'quiz';
+      currentLevel = level;
+      streakCount = 0;
+      hintVisible = false;
+      applyHintVisibility();
+
+      hideAllScreens();
+      document.getElementById('screen-clock').classList.remove('hidden');
+      document.getElementById('quiz-progress-bar').classList.remove('hidden');
+      document.getElementById('quiz-choices-area').classList.remove('hidden');
+      document.getElementById('free-clock-bar').classList.add('hidden');
+      document.getElementById('free-clock-controls').classList.add('hidden');
+      document.getElementById('minute-drag-handle').classList.add('hidden');
+
+      document.getElementById('quiz-level-badge').textContent = `レベル ${level}`;
+      renderStreakGauge();
+      generateNextQuestion();
+    }
+
+    function renderStreakGauge() {
+      const container = document.getElementById('bug-cage-slots');
+      container.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const slot = document.createElement('div');
+        if (i < streakCount) {
+          slot.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-400 border-2 border-amber-600 flex items-center justify-center text-sm sm:text-base shadow-xs animate-pop';
+          slot.textContent = '⭐';
+        } else {
+          slot.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center text-xs font-black text-slate-400';
+          slot.textContent = i + 1;
+        }
+        container.appendChild(slot);
+      }
+    }
+
+    function generateNextQuestion() {
+      isAnswering = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+
+      let newHour, newMinute;
+      do {
+        newHour = Math.floor(Math.random() * 12) + 1;
+        if (currentLevel === 1) {
+          newMinute = 0;
+        } else if (currentLevel === 2) {
+          newMinute = 30;
+        } else if (currentLevel === 3) {
+          newMinute = Math.floor(Math.random() * 12) * 5;
+        } else {
+          newMinute = Math.floor(Math.random() * 60);
+        }
+      } while (newHour === targetHour && newMinute === targetMinute);
+
+      targetHour = newHour;
+      targetMinute = newMinute;
+
+      updateClockHands(targetHour, targetMinute);
+      generateChoices();
+    }
+
+    function generateChoices() {
+      const useHan = (currentLevel === 2);
+      const correctLabel = formatTimeJapanese(targetHour, targetMinute, useHan);
+      const choicesSet = new Set([correctLabel]);
+
+      while (choicesSet.size < 4) {
+        let dHour = targetHour;
+        let dMin = targetMinute;
+        const pattern = Math.floor(Math.random() * 4);
+
+        if (currentLevel === 1) {
+          dHour = ((targetHour + (Math.floor(Math.random() * 11))) % 12) + 1;
+        } else if (currentLevel === 2) {
+          if (pattern === 0) dHour = (targetHour % 12) + 1;
+          else if (pattern === 1) dHour = targetHour === 1 ? 12 : targetHour - 1;
+          else dHour = Math.floor(Math.random() * 12) + 1;
+        } else if (currentLevel === 3) {
+          if (pattern === 0) dHour = (targetHour % 12) + 1;
+          else if (pattern === 1) dMin = (targetMinute + 5) % 60;
+          else if (pattern === 2) dMin = (targetMinute + 55) % 60;
+          else dMin = Math.floor(Math.random() * 12) * 5;
+        } else {
+          if (pattern === 0) dHour = (targetHour % 12) + 1;
+          else if (pattern === 1) dMin = (targetMinute + 1) % 60;
+          else if (pattern === 2) dMin = (targetMinute + 59) % 60;
+          else dMin = Math.floor(Math.random() * 60);
+        }
+
+        choicesSet.add(formatTimeJapanese(dHour, dMin, useHan));
+      }
+
+      const choices = Array.from(choicesSet).sort(() => Math.random() - 0.5);
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+
+      const btnColors = [
+        'bg-sky-400 hover:bg-sky-500 shadow-[0_5px_0_#0284c7] border-sky-200',
+        'bg-emerald-400 hover:bg-emerald-500 shadow-[0_5px_0_#059669] border-emerald-200',
+        'bg-amber-400 hover:bg-amber-500 shadow-[0_5px_0_#d97706] border-amber-200',
+        'bg-purple-400 hover:bg-purple-500 shadow-[0_5px_0_#7e22ce] border-purple-200'
+      ];
+
+      choices.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        const isAmber = idx === 2;
+        btn.className = `btn-push ${btnColors[idx]} ${isAmber ? 'text-amber-950' : 'text-white'} font-black text-xl sm:text-2xl py-4 px-3 rounded-2xl border-2 transition-all`;
+        btn.textContent = label;
+        btn.onclick = () => checkAnswer(label === correctLabel);
+        grid.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(isCorrect) {
+      if (isAnswering) return;
+      isAnswering = true;
+
+      const overlay = document.getElementById('feedback-overlay');
+      const badge = document.getElementById('feedback-badge');
+      const icon = document.getElementById('feedback-icon');
+      const text = document.getElementById('feedback-text');
+      const subtext = document.getElementById('feedback-subtext');
+
+      if (isCorrect) {
+        playCorrectSound();
+        streakCount++;
+        renderStreakGauge();
+
+        badge.className = 'bg-white/95 border-4 border-emerald-500 px-6 py-4 rounded-3xl shadow-2xl text-center animate-pop max-w-[290px]';
+        icon.textContent = '⭕';
+        if (streakCount >= 5) {
+          text.textContent = '5れんぞく せいかい！';
+          subtext.textContent = 'むしを ゲットしたよ！';
+          subtext.classList.remove('hidden');
+        } else {
+          text.textContent = 'せいかい！';
+          subtext.textContent = `あと ${5 - streakCount}もん れんぞくで むしゲット！`;
+          subtext.classList.remove('hidden');
+        }
+        text.className = 'text-2xl sm:text-3xl font-black text-emerald-600';
+        overlay.classList.remove('hidden');
+
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          if (streakCount >= 5) {
+            completeFiveStreak();
+          } else {
+            generateNextQuestion();
+          }
+        }, 1050);
+      } else {
+        // 1問でも間違えたら0にリセット
+        playWrongSound();
+        streakCount = 0;
+        renderStreakGauge();
+
+        badge.className = 'bg-white/95 border-4 border-rose-500 px-5 py-4 rounded-3xl shadow-2xl text-center animate-pop max-w-[290px]';
+        icon.textContent = '❌';
+        text.textContent = 'ざんねん！';
+        text.className = 'text-2xl font-black text-rose-600';
+        subtext.textContent = 'もういちど 1もんめから ちょうせんだよ！';
+        subtext.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          generateNextQuestion();
+        }, 1500);
+      }
+    }
+
+    // 難易度別確率テーブルに基づくレア度抽選＆昆虫選出
+    function drawBugByLevel(level) {
+      const table = LEVEL_PROBABILITIES[level] || LEVEL_PROBABILITIES[1];
+      const rand = Math.random() * 100;
+      let cumulative = 0;
+      let chosenRank = 1;
+
+      for (const entry of table) {
+        cumulative += entry.weight;
+        if (rand < cumulative) {
+          chosenRank = entry.rank;
+          break;
+        }
+      }
+
+      // 抽選されたレア度ランクの虫リストを取得
+      const candidates = BUGS_DATA.filter(b => b.rank === chosenRank);
+      // 未入手の虫が少し出やすくなるよう重み付け（未入手: 重み3、入手済み: 重み1）
+      const weightedPool = [];
+      candidates.forEach(bug => {
+        const isUncollected = (bugCounts[bug.id] || 0) === 0;
+        const weight = isUncollected ? 3 : 1;
+        for (let i = 0; i < weight; i++) {
+          weightedPool.push(bug);
+        }
+      });
+
+      return weightedPool[Math.floor(Math.random() * weightedPool.length)];
+    }
+
+    function completeFiveStreak() {
+      const wonBug = drawBugByLevel(currentLevel);
+      const prevCount = bugCounts[wonBug.id] || 0;
+      const isNew = prevCount === 0;
+
+      bugCounts[wonBug.id] = prevCount + 1;
+      saveCollection();
+
+      playFanfareSound(wonBug.rank);
+
+      const rankInfo = RANK_META[wonBug.rank];
+      const cardBox = document.getElementById('reward-card-box');
+      cardBox.className = `w-full rounded-3xl p-5 sm:p-6 shadow-xl border-4 text-center relative overflow-hidden ${rankInfo.borderClass}`;
+
+      document.getElementById('reward-title').textContent = isNew
+        ? '✨ あたらしい むしを ゲット！ ✨'
+        : 'なかまの むしが やってきた！';
+
+      const rankBadge = document.getElementById('reward-rank-badge');
+      rankBadge.className = `font-black text-xs sm:text-sm px-4 py-1 rounded-full ${rankInfo.badgeClass}`;
+      rankBadge.textContent = `${rankInfo.stars} ${rankInfo.label}`;
+
+      document.getElementById('reward-bug-svg').innerHTML = renderBugSVG(wonBug);
+      document.getElementById('reward-bug-region').textContent = `🌍 ${wonBug.region}`;
+      document.getElementById('reward-bug-count-badge').textContent = `${bugCounts[wonBug.id]}ひきめ`;
+      document.getElementById('reward-bug-name').textContent = wonBug.name;
+      document.getElementById('reward-bug-desc').textContent = wonBug.desc;
+
+      // 高レア時はキラキラを大きく表示
+      const sp1 = document.getElementById('reward-sparkle-1');
+      const sp2 = document.getElementById('reward-sparkle-2');
+      sp1.textContent = wonBug.rank >= 4 ? '🌟' : '✨';
+      sp2.textContent = wonBug.rank >= 4 ? '👑' : '✨';
+
+      hideAllScreens();
+      document.getElementById('screen-reward').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 9. ぐるぐるとけいモード（自由操作・音声読み上げ）
+    // =========================================================================
+    function startFreeClock() {
+      currentMode = 'free';
+      hintVisible = false;
+      applyHintVisibility();
+
+      hideAllScreens();
+      document.getElementById('screen-clock').classList.remove('hidden');
+      document.getElementById('quiz-progress-bar').classList.add('hidden');
+      document.getElementById('quiz-choices-area').classList.add('hidden');
+      document.getElementById('free-clock-bar').classList.remove('hidden');
+      document.getElementById('free-clock-controls').classList.remove('hidden');
+      document.getElementById('minute-drag-handle').classList.remove('hidden');
+
+      updateFreeClockDisplay();
+    }
+
+    function updateFreeClockDisplay() {
+      freeTotalMinutes = ((freeTotalMinutes % 720) + 720) % 720;
+      const hour24 = Math.floor(freeTotalMinutes / 60);
+      const displayHour = hour24 === 0 ? 12 : hour24;
+      const displayMinute = freeTotalMinutes % 60;
+
+      updateClockHands(displayHour, displayMinute);
+      document.getElementById('digital-time-display').textContent = formatTimeJapanese(displayHour, displayMinute, false);
+    }
+
+    function adjustMinutes(delta) {
+      freeTotalMinutes += delta;
+      playTickSound();
+      updateFreeClockDisplay();
+    }
+
+    function speakCurrentTime() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const hour24 = Math.floor(freeTotalMinutes / 60);
+      const displayHour = hour24 === 0 ? 12 : hour24;
+      const displayMinute = freeTotalMinutes % 60;
+
+      let text = `${displayHour}じ`;
+      if (displayMinute === 30) {
+        text = `${displayHour}じ 30ぷん、${displayHour}じ はん、です！`;
+      } else if (displayMinute > 0) {
+        text = `${formatTimeJapanese(displayHour, displayMinute, false)}、です！`;
+      } else {
+        text = `${displayHour}じ ちょうど、です！`;
+      }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ja-JP';
+      utter.rate = 0.95;
+      utter.pitch = 1.15;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setupClockDragEvents() {
+      const svg = document.getElementById('analog-clock');
+
+      const getPointerAngle = (clientX, clientY) => {
+        const rect = svg.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        let deg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+        if (deg < 0) deg += 360;
+        return deg;
+      };
+
+      const handleMove = (clientX, clientY) => {
+        if (!isDraggingClock || currentMode !== 'free') return;
+        const deg = getPointerAngle(clientX, clientY);
+        const newMinute = Math.round(deg / 6) % 60;
+        const oldMinute = freeTotalMinutes % 60;
+
+        if (newMinute !== oldMinute) {
+          let diff = newMinute - oldMinute;
+          if (diff < -30) diff += 60;
+          else if (diff > 30) diff -= 60;
+
+          freeTotalMinutes += diff;
+          playTickSound();
+          updateFreeClockDisplay();
+        }
+      };
+
+      svg.addEventListener('mousedown', (e) => {
+        if (currentMode !== 'free') return;
+        isDraggingClock = true;
+        handleMove(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (isDraggingClock) handleMove(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => {
+        isDraggingClock = false;
+      });
+
+      svg.addEventListener('touchstart', (e) => {
+        if (currentMode !== 'free') return;
+        if (e.touches.length > 0) {
+          isDraggingClock = true;
+          handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchmove', (e) => {
+        if (isDraggingClock && e.touches.length > 0) {
+          e.preventDefault();
+          handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', () => {
+        isDraggingClock = false;
+      });
+    }
+
+    // =========================================================================
+    // 10. 図鑑画面（全50種類＆レア度・種類フィルター）
+    // =========================================================================
+    function setEncyclopediaFilter(filterType) {
+      encyclopediaFilter = filterType;
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        btn.classList.remove('bg-emerald-500', 'text-white', 'shadow-xs');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`filter-${filterType}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+        activeBtn.classList.add('bg-emerald-500', 'text-white', 'shadow-xs');
+      }
+      renderEncyclopediaGrid();
+    }
+
+    function showEncyclopedia() {
+      currentMode = 'encyclopedia';
+      hideAllScreens();
+      document.getElementById('screen-encyclopedia').classList.remove('hidden');
+      updateCollectionCounters();
+      renderEncyclopediaGrid();
+    }
+
+    function renderEncyclopediaGrid() {
+      const grid = document.getElementById('encyclopedia-grid');
+      grid.innerHTML = '';
+
+      const filteredList = BUGS_DATA.filter(bug => {
+        if (encyclopediaFilter === 'kabuto') return bug.category === 'kabuto';
+        if (encyclopediaFilter === 'kuwagata') return bug.category === 'kuwagata';
+        if (encyclopediaFilter === 'collected') return (bugCounts[bug.id] || 0) > 0;
+        if (encyclopediaFilter === 'star1') return bug.rank === 1;
+        if (encyclopediaFilter === 'star2') return bug.rank === 2;
+        if (encyclopediaFilter === 'star3') return bug.rank === 3;
+        if (encyclopediaFilter === 'star4') return bug.rank === 4;
+        if (encyclopediaFilter === 'star5') return bug.rank === 5;
+        return true;
+      });
+
+      if (filteredList.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white/90 rounded-3xl p-8 text-center border-2 border-dashed border-slate-300">
+            <div class="text-4xl mb-2">🔍</div>
+            <div class="text-base sm:text-lg font-black text-slate-600">まだ ゲットした むしが いないよ！</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-400 mt-1">クイズで 5もん れんぞく せいかいして むしを あつめよう！</div>
+          </div>`;
+        return;
+      }
+
+      filteredList.forEach(bug => {
+        const count = bugCounts[bug.id] || 0;
+        const isUnlocked = count > 0;
+        const rankInfo = RANK_META[bug.rank];
+        const card = document.createElement('button');
+
+        if (isUnlocked) {
+          card.className = `btn-push rounded-2xl p-2 border-2 flex flex-col items-center justify-between aspect-square text-center relative ${rankInfo.borderClass}`;
+          card.innerHTML = `
+            <div class="w-full flex justify-between items-center text-[10px] font-black text-slate-700">
+              <span>No.${bug.no}</span>
+              <span class="text-amber-500 tracking-tighter">${rankInfo.stars}</span>
+            </div>
+            <div class="w-14 h-14 sm:w-16 sm:h-16 my-0.5">${renderBugSVG(bug)}</div>
+            <div class="w-full">
+              <div class="text-[9px] font-extrabold text-sky-800 bg-white/80 rounded-full px-1.5 truncate mb-0.5">${bug.region}</div>
+              <div class="text-[10px] sm:text-xs font-black text-slate-900 leading-tight line-clamp-2">${bug.name}</div>
+            </div>
+          `;
+          card.onclick = () => openBugModal(bug);
+        } else {
+          card.className = 'bg-slate-200/80 rounded-2xl p-2 border-2 border-dashed border-slate-300 flex flex-col items-center justify-between aspect-square text-center opacity-85 cursor-default';
+          card.innerHTML = `
+            <div class="w-full flex justify-between items-center text-[10px] font-black text-slate-400">
+              <span>No.${bug.no}</span>
+              <span class="tracking-tighter">${rankInfo.stars}</span>
+            </div>
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-300 flex items-center justify-center text-2xl font-black text-slate-500">？</div>
+            <div class="w-full">
+              <div class="text-[9px] font-bold text-slate-500 bg-slate-300/70 rounded-full px-1.5 truncate mb-0.5">${rankInfo.label}</div>
+              <div class="text-[10px] font-bold text-slate-500">まだ いないよ</div>
+            </div>
+          `;
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function openBugModal(bug) {
+      const rankInfo = RANK_META[bug.rank];
+      const count = bugCounts[bug.id] || 1;
+      const modalCard = document.getElementById('modal-bug-card');
+      modalCard.className = `rounded-3xl max-w-sm w-full p-5 shadow-2xl border-4 text-center animate-pop ${rankInfo.borderClass}`;
+
+      document.getElementById('modal-bug-no').textContent = `No.${bug.no}`;
+      const modalRank = document.getElementById('modal-bug-rank');
+      modalRank.className = `font-black text-xs px-3 py-1 rounded-full ${rankInfo.badgeClass}`;
+      modalRank.textContent = `${rankInfo.stars} ${rankInfo.label}`;
+
+      document.getElementById('modal-bug-got-count').textContent = `${count}ひき ゲット`;
+      document.getElementById('modal-bug-svg').innerHTML = renderBugSVG(bug);
+      document.getElementById('modal-bug-region').textContent = `🌍 ${bug.region}`;
+      document.getElementById('modal-bug-name').textContent = bug.name;
+      document.getElementById('modal-bug-desc').textContent = bug.desc;
+      document.getElementById('modal-bug-detail').classList.remove('hidden');
+    }
+
+    function closeBugModal(event) {
+      if (!event || event.target.id === 'modal-bug-detail') {
+        document.getElementById('modal-bug-detail').classList.add('hidden');
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById('modal-reset').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('modal-reset').classList.add('hidden');
+    }
+
+    function confirmResetData() {
+      bugCounts = {};
+      saveCollection();
+      closeResetModal();
+      showEncyclopedia();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
