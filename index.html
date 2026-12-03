@@ -34,7 +34,7 @@
   }
   header {
     width: 100%;
-    max-width: 760px;
+    max-width: 780px;
     padding: 12px 16px;
     display: flex;
     justify-content: space-between;
@@ -85,7 +85,7 @@
   }
   main {
     width: 100%;
-    max-width: 760px;
+    max-width: 780px;
     padding: 16px;
     flex: 1;
     display: flex;
@@ -189,7 +189,7 @@
     color: white;
     font-size: 1.15rem;
     box-shadow: 0 5px 0 #6d28d9;
-    margin-top: 4px;
+    margin-top: 12px;
   }
 
   /* Streak bar */
@@ -447,29 +447,43 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+  .filter-section-label {
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #475569;
+    margin: 4px 0;
+    width: 100%;
+  }
   .filter-row {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     width: 100%;
   }
   .btn-filter {
     background: #e2e8f0;
     color: #334155;
-    padding: 6px 12px;
-    font-size: 0.85rem;
+    padding: 6px 11px;
+    font-size: 0.82rem;
     border-radius: 12px;
   }
   .btn-filter.active {
     background: #0284c7;
     color: white;
   }
+  .btn-filter.r-btn-1.active { background: #64748b; color: white; }
+  .btn-filter.r-btn-2.active { background: #16a34a; color: white; }
+  .btn-filter.r-btn-3.active { background: #2563eb; color: white; }
+  .btn-filter.r-btn-4.active { background: #d97706; color: white; }
+  .btn-filter.r-btn-5.active { background: linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #3b82f6); color: white; }
+
   .zukan-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 10px;
     width: 100%;
+    margin-top: 8px;
   }
   .bug-card {
     background: white;
@@ -484,26 +498,35 @@
     cursor: pointer;
     position: relative;
   }
+  .bug-card.owned.rank-2 { border-color: #86efac; }
+  .bug-card.owned.rank-3 { border-color: #93c5fd; }
   .bug-card.owned.rank-4 { border-color: #eab308; background: #fefce8; }
   .bug-card.owned.rank-5 { border-color: #ec4899; background: linear-gradient(180deg, #fdf2f8, #fefce8); }
   .bug-card.locked {
     background: #f1f5f9;
-    opacity: 0.7;
+    opacity: 0.78;
     cursor: default;
   }
   .bug-num {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--muted);
     font-weight: 800;
   }
-  .bug-name {
-    font-size: 0.88rem;
+  .bug-rank-pill {
+    font-size: 0.68rem;
     font-weight: 900;
-    margin: 4px 0 2px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin: 2px 0;
+  }
+  .bug-name {
+    font-size: 0.86rem;
+    font-weight: 900;
+    margin: 3px 0 2px;
     line-height: 1.25;
   }
   .bug-size-mini {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 800;
     color: #0369a1;
   }
@@ -545,22 +568,22 @@
         <button class="btn-level lv1" onclick="startQuiz(1)">
           <span class="lv-title">レベル1：ちょうどの じかん</span>
           <span class="lv-desc">れい：3じ、8じ</span>
-          <span class="lv-rate">★1〜★2が おおい（まれに激レア！）</span>
+          <span class="lv-rate">ノーマル〜レアが おおい（まれに激レア！）</span>
         </button>
         <button class="btn-level lv2" onclick="startQuiz(2)">
           <span class="lv-title">レベル2：◯じ はん</span>
           <span class="lv-desc">れい：3じはん、10じはん</span>
-          <span class="lv-rate">★2〜★3が でやすい！</span>
+          <span class="lv-rate">レア〜スーパーレアが でやすい！</span>
         </button>
         <button class="btn-level lv3" onclick="startQuiz(3)">
           <span class="lv-title">レベル3：5ふん きざみ</span>
           <span class="lv-desc">れい：3じ 15ふん、7じ 40ぷん</span>
-          <span class="lv-rate">★3〜★4の チャンス！</span>
+          <span class="lv-rate">スーパーレア〜ウルトラレアの チャンス！</span>
         </button>
         <button class="btn-level lv4" onclick="startQuiz(4)">
           <span class="lv-title">レベル4：1ぷん きざみ</span>
           <span class="lv-desc">れい：3じ 17ふん、11じ 53ぷん</span>
-          <span class="lv-rate">★4〜★5（レジェンド）が でやすい！</span>
+          <span class="lv-rate">ウルトラレア〜レジェンドが でやすい！</span>
         </button>
       </div>
 
@@ -635,14 +658,22 @@
         </div>
       </div>
 
-      <div class="filter-row" id="zukan-filters">
+      <div class="filter-section-label">▼ しゅるい・じょうたいで しぼりこみ</div>
+      <div class="filter-row" id="zukan-filters-basic">
         <button class="btn-filter active" onclick="setZukanFilter('all', this)">ぜんぶ (50)</button>
         <button class="btn-filter" onclick="setZukanFilter('kabuto', this)">カブトムシ (25)</button>
         <button class="btn-filter" onclick="setZukanFilter('kuwagata', this)">クワガタ (25)</button>
         <button class="btn-filter" onclick="setZukanFilter('owned', this)">ゲットずみ</button>
         <button class="btn-filter" onclick="setZukanFilter('crown', this)">👑 おうかん</button>
-        <button class="btn-filter" onclick="setZukanFilter('r5', this)">★★★★★</button>
-        <button class="btn-filter" onclick="setZukanFilter('r4', this)">★★★★</button>
+      </div>
+
+      <div class="filter-section-label">▼ レア度ランク（5だんかい）で しぼりこみ</div>
+      <div class="filter-row" id="zukan-filters-rank">
+        <button class="btn-filter r-btn-1" onclick="setZukanFilter('r1', this)">★ ノーマル</button>
+        <button class="btn-filter r-btn-2" onclick="setZukanFilter('r2', this)">★★ レア</button>
+        <button class="btn-filter r-btn-3" onclick="setZukanFilter('r3', this)">★★★ スーパーレア</button>
+        <button class="btn-filter r-btn-4" onclick="setZukanFilter('r4', this)">★★★★ ウルトラレア</button>
+        <button class="btn-filter r-btn-5" onclick="setZukanFilter('r5', this)">★★★★★ レジェンド</button>
       </div>
 
       <div class="zukan-grid" id="zukan-grid"></div>
@@ -725,11 +756,11 @@ const BUGS = [
 ];
 
 const RARITY_INFO = {
-  1: { label: '★ ノーマル', cls: 'r1' },
-  2: { label: '★★ レア', cls: 'r2' },
-  3: { label: '★★★ スーパーレア', cls: 'r3' },
-  4: { label: '★★★★ ウルトラレア', cls: 'r4' },
-  5: { label: '★★★★★ レジェンド', cls: 'r5' }
+  1: { label: '★ ノーマル', short: 'ノーマル', cls: 'r1' },
+  2: { label: '★★ レア', short: 'レア', cls: 'r2' },
+  3: { label: '★★★ スーパーレア', short: 'スーパーレア', cls: 'r3' },
+  4: { label: '★★★★ ウルトラレア', short: 'ウルトラレア', cls: 'r4' },
+  5: { label: '★★★★★ レジェンド', short: 'レジェンド', cls: 'r5' }
 };
 
 // レベルごとの排出確率 (%)
@@ -743,7 +774,6 @@ const LEVEL_RATES = {
 // ==========================================
 // 2. セーブデータ管理
 // ==========================================
-// savedData = { [bugId]: { maxMm: number, crown: boolean, count: number } }
 let savedBugs = {};
 try {
   const raw = localStorage.getItem('tokei_bug_zukan_v2');
@@ -844,14 +874,12 @@ function renderBugSVG(bug, locked = false) {
     bodyFill = `url(#${gradId})`;
   }
 
-  // 脚
   const legs = `
     <path d="M40 52 L22 40 L16 28 M40 66 L18 66 L12 76 M42 80 L24 94 L18 104
              M80 52 L98 40 L104 28 M80 66 L102 66 L108 76 M78 80 L96 94 L102 104"
           stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   `;
 
-  // 角・大アゴの形状
   let headPart = '';
   if (bug.type === 'kabuto') {
     if (bug.horn.includes('hercules')) {
@@ -880,7 +908,6 @@ function renderBugSVG(bug, locked = false) {
     } else if (bug.horn === 'goliath') {
       headPart = `<path d="M54 34 L50 24 M66 34 L70 24" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>`;
     } else {
-      // 標準・短め・サイカブト
       const topY = bug.horn === 'kabuto_tiny' ? 28 : (bug.horn === 'kabuto_short' ? 22 : 12);
       headPart = `
         <path d="M60 42 L60 ${topY}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
@@ -888,7 +915,6 @@ function renderBugSVG(bug, locked = false) {
       `;
     }
   } else {
-    // クワガタの大アゴ
     if (bug.horn === 'giraffa' || bug.horn === 'metalifer') {
       headPart = `
         <path d="M51 36 Q40 16 53 4 L57 10 M69 36 Q80 16 67 4 L63 10" stroke="#18181b" stroke-width="4.5" fill="none" stroke-linecap="round"/>
@@ -907,14 +933,12 @@ function renderBugSVG(bug, locked = false) {
         <path d="M50 36 Q42 20 53 10 M69 36 Q78 20 67 10" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
       `;
     } else {
-      // オオクワ・ヒラタ・タランドゥス・ニジイロ等
       headPart = `
         <path d="M50 36 Q38 22 53 11 L57 17 M70 36 Q82 22 67 11 L63 17" stroke="#18181b" stroke-width="5" fill="none" stroke-linecap="round"/>
       `;
     }
   }
 
-  // 胴体・羽の模様
   let pattern = `<line x1="60" y1="54" x2="60" y2="96" stroke="rgba(0,0,0,0.35)" stroke-width="2"/>`;
   if (isGoliath) {
     pattern += `<path d="M46 60 L54 90 M74 60 L66 90" stroke="#18181b" stroke-width="4" stroke-linecap="round"/>`;
@@ -947,10 +971,8 @@ function drawClockFace(svgId, hour, minute, showHint) {
   const svg = document.getElementById(svgId);
   let html = '';
 
-  // 外枠
   html += `<circle cx="0" cy="0" r="136" fill="#ffffff" stroke="#0284c7" stroke-width="8"/>`;
 
-  // ヒント：時間のピザ型エリア色分け
   if (showHint) {
     for (let h = 0; h < 12; h++) {
       const a1 = (h * 30 - 90) * Math.PI / 180;
@@ -964,7 +986,6 @@ function drawClockFace(svgId, hour, minute, showHint) {
     }
   }
 
-  // 目盛り
   for (let m = 0; m < 60; m++) {
     const ang = (m * 6 - 90) * Math.PI / 180;
     const isMajor = m % 5 === 0;
@@ -974,13 +995,11 @@ function drawClockFace(svgId, hour, minute, showHint) {
               stroke="${isMajor ? '#0f172a' : '#94a3b8'}" stroke-width="${isMajor ? 3.5 : 1.5}" stroke-linecap="round"/>`;
   }
 
-  // 1〜12の数字
   for (let n = 1; n <= 12; n++) {
     const ang = (n * 30 - 90) * Math.PI / 180;
     const r = 95;
     html += `<text x="${Math.cos(ang)*r}" y="${Math.sin(ang)*r + 7}" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a">${n}</text>`;
 
-    // ヒント：外側に「分」の数字
     if (showHint) {
       const minVal = (n * 5) % 60;
       const mr = 143;
@@ -989,22 +1008,18 @@ function drawClockFace(svgId, hour, minute, showHint) {
     }
   }
 
-  // 針の角度計算
   const hDisplay = hour % 12;
   const hourAngle = (hDisplay * 30 + minute * 0.5);
   const minAngle = minute * 6;
 
-  // 短い針（時針：赤）
   html += `<g transform="rotate(${hourAngle})">
     <line x1="0" y1="10" x2="0" y2="-66" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/>
   </g>`;
 
-  // 長い針（分針：青）
   html += `<g transform="rotate(${minAngle})">
     <line x1="0" y1="14" x2="0" y2="-106" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
   </g>`;
 
-  // 中心ピン
   html += `<circle cx="0" cy="0" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5"/>`;
 
   svg.innerHTML = html;
@@ -1013,7 +1028,7 @@ function drawClockFace(svgId, hour, minute, showHint) {
 // ==========================================
 // 6. 画面遷移＆モード選択
 // ==========================================
-let currentMode = 'read'; // 'read' | 'set'
+let currentMode = 'read';
 let currentLevel = 1;
 let streak = 0;
 let hintQuiz = false;
@@ -1115,7 +1130,6 @@ function nextQuestion() {
     submitArea.style.display = 'block';
     helperEl.style.display = 'block';
 
-    // 初期針位置（正解と被らないようにずらす）
     userH = (targetH % 12) + 1;
     userM = 0;
     drawClockFace('quiz-clock', userH, userM, hintQuiz);
@@ -1254,7 +1268,7 @@ function setupClockDrag(wrapId, onStepMinute) {
       let diff = ang - lastAngle;
       if (diff > 180) diff -= 360;
       if (diff < -180) diff += 360;
-      const stepDeg = 6; // 1分 = 6度
+      const stepDeg = 6;
       if (Math.abs(diff) >= stepDeg) {
         const steps = Math.trunc(diff / stepDeg);
         onStepMinute(steps);
@@ -1276,9 +1290,7 @@ function setupClockDrag(wrapId, onStepMinute) {
   wrap.addEventListener('pointercancel', () => { dragging = false; lastAngle = null; });
 }
 
-// クイズ用針操作
 setupClockDrag('quiz-clock-wrap', (deltaMin) => {
-  // レベル3なら5分刻み、レベル1・2でも回しやすく1分または5分刻み
   let total = (userH % 12) * 60 + userM + deltaMin;
   while (total < 0) total += 720;
   total %= 720;
@@ -1344,12 +1356,10 @@ function grantBugReward() {
   playTone('fanfare');
   const rank = pickRarityByLevel(currentLevel);
   const candidates = BUGS.filter(b => b.rarity === rank);
-  // 未所持がいれば少し優先しやすくする
   const unowned = candidates.filter(b => !savedBugs[b.id]);
   const pool = (unowned.length > 0 && Math.random() < 0.7) ? unowned : candidates;
   const bug = pool[Math.floor(Math.random() * pool.length)];
 
-  // サイズ計測（上位15%の特大サイズなら王冠）
   const span = bug.maxMm - bug.minMm;
   const measuredMm = Math.round(bug.minMm + Math.random() * span);
   const crownThreshold = Math.round(bug.minMm + span * 0.85);
@@ -1426,7 +1436,7 @@ function openZukan() {
 
 function setZukanFilter(filter, btn) {
   zukanFilter = filter;
-  document.querySelectorAll('#zukan-filters .btn-filter').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#screen-zukan .btn-filter').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderZukan();
 }
@@ -1442,8 +1452,11 @@ function renderZukan() {
     if (zukanFilter === 'kuwagata') return bug.type === 'kuwagata';
     if (zukanFilter === 'owned') return !!data;
     if (zukanFilter === 'crown') return data && data.crown;
-    if (zukanFilter === 'r5') return bug.rarity === 5;
+    if (zukanFilter === 'r1') return bug.rarity === 1;
+    if (zukanFilter === 'r2') return bug.rarity === 2;
+    if (zukanFilter === 'r3') return bug.rarity === 3;
     if (zukanFilter === 'r4') return bug.rarity === 4;
+    if (zukanFilter === 'r5') return bug.rarity === 5;
     return true;
   });
 
@@ -1453,10 +1466,11 @@ function renderZukan() {
     const card = document.createElement('div');
     card.className = `bug-card ${owned ? 'owned rank-' + bug.rarity : 'locked'}`;
 
-    const stars = '★'.repeat(bug.rarity);
+    const rInfo = RARITY_INFO[bug.rarity];
     card.innerHTML = `
       ${owned && data.crown ? '<div class="crown-badge">👑</div>' : ''}
-      <div class="bug-num">No.${String(bug.id).padStart(2, '0')} / ${stars}</div>
+      <div class="bug-num">No.${String(bug.id).padStart(2, '0')}</div>
+      <div class="bug-rank-pill ${rInfo.cls}">${rInfo.label}</div>
       <div style="width:92px; height:84px;">${renderBugSVG(bug, !owned)}</div>
       <div class="bug-name">${owned ? bug.name : '？？？'}</div>
       <div class="bug-size-mini">${owned ? `さいだい：${data.maxMm}mm` : 'みはっけん'}</div>
